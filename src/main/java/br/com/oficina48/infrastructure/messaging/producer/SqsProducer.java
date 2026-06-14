@@ -1,9 +1,10 @@
 package br.com.oficina48.infrastructure.messaging.producer;
 
-import br.com.oficina48.infrastructure.messaging.event.DiagnosticoSolicitadoEvent;
-import br.com.oficina48.infrastructure.messaging.event.OrcamentoSolicitadoEvent;
+import br.com.oficina48.infrastructure.messaging.event.DiagnosticoFinalizadoEvent;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
+import org.springframework.stereotype.Service;
 
+@Service
 public class SqsProducer {
 
     private final SqsTemplate sqsTemplate;
@@ -12,20 +13,9 @@ public class SqsProducer {
         this.sqsTemplate = sqsTemplate;
     }
 
-    public void enviarDiagnosticoSolicitado(
-            DiagnosticoSolicitadoEvent evento) {
-
+    public void enviarDiagnosticoFinalizado(DiagnosticoFinalizadoEvent evento) {
         sqsTemplate.send(
-                "diagnostico-solicitado",
-                evento
-        );
-    }
-
-    public void enviarOrcamentoSolicitado(
-            OrcamentoSolicitadoEvent evento) {
-
-        sqsTemplate.send(
-                "orcamento-solicitado",
+                "diagnostico-finalizado",
                 evento
         );
     }
