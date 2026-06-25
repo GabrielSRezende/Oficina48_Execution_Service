@@ -3,6 +3,8 @@ package br.com.oficina48.application.usecase.ordemservico;
 import br.com.oficina48.domain.enums.StatusOrdemServico;
 import br.com.oficina48.domain.model.OrdemServico;
 import br.com.oficina48.domain.repository.OrdemServicoRepository;
+import br.com.oficina48.infrastructure.messaging.event.ExecucaoSolicitadaEvent;
+import br.com.oficina48.infrastructure.messaging.producer.SqsProducer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -16,10 +18,15 @@ public class IniciarExecucaoOrdemServicoUseCase {
 
     private final BuscarOrdemServicoPorIdUseCase buscarOrdemServicoPorIdUseCase;
     private final OrdemServicoRepository repository;
+    private final SqsProducer sqsProducer; // 1. Adicione o producer
 
-    public IniciarExecucaoOrdemServicoUseCase(OrdemServicoRepository repository, BuscarOrdemServicoPorIdUseCase buscarOrdemServicoPorIdUseCase) {
+    public IniciarExecucaoOrdemServicoUseCase(
+            OrdemServicoRepository repository,
+            BuscarOrdemServicoPorIdUseCase buscarOrdemServicoPorIdUseCase,
+            SqsProducer sqsProducer) { // 2. Injete no construtor
         this.repository = repository;
         this.buscarOrdemServicoPorIdUseCase = buscarOrdemServicoPorIdUseCase;
+        this.sqsProducer = sqsProducer;
     }
 
     public void executar(Long id) {
@@ -32,6 +39,11 @@ public class IniciarExecucaoOrdemServicoUseCase {
 
         os.iniciarExecucao();
         repository.salvar(os);
+
+        // 3. Dispare o evento para a fila "execucao-solicitada"
+        sqsProducer.enviarExecucaoSolicitada(
+                new ExecucaoSolicitadaEvent(os.getId())
+        );
 
         long duracaoMs = Duration.between(entradaNoStatus, LocalDateTime.now()).toMillis();
 
