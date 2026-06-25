@@ -23,13 +23,6 @@ public class SqsProducer {
         );
     }
 
-    public void enviarDiagnosticoSolicitado(DiagnosticoSolicitadoEvent evento) {
-        sqsTemplate.send(
-                "diagnostico-solicitado",
-                evento
-        );
-    }
-
     public void enviarExecucaoFinalizada(ExecucaoFinalizadaEvent evento) {
         sqsTemplate.send(
                 "execucao-finalizada",
