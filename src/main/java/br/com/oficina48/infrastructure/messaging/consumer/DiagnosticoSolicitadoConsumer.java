@@ -1,6 +1,6 @@
 package br.com.oficina48.infrastructure.messaging.consumer;
 
-import br.com.oficina48.application.service.DiagnosticoService;
+import br.com.oficina48.application.usecase.ordemservico.IniciarDiagnosticoOrdemServicoUseCase;
 import br.com.oficina48.infrastructure.messaging.event.DiagnosticoSolicitadoEvent;
 import io.awspring.cloud.sqs.annotation.SqsListener;
 import org.springframework.stereotype.Component;
