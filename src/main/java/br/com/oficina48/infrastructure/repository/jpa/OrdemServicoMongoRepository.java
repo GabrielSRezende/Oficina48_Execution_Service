@@ -1,6 +1,6 @@
-package br.com.oficina48.infrastructure.repository.mongo;
+package br.com.oficina48.infrastructure.repository.jpa;
 
-import br.com.oficina48.infrastructure.database.mongo.OrdemServicoDocument; // Se criar uma classe separada para o Documento Mongo
+import br.com.oficina48.infrastructure.database.mongo.OrdemServicoDocument;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
