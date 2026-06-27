@@ -1,9 +1,14 @@
 apiVersion: v1
 kind: ConfigMap
+
 metadata:
-  name: oficina-config
+  name: execution-service-config
+
 data:
-  APP_ENV: k8s
-  SPRING_PROFILES_ACTIVE: prod
-  SPRING_DATASOURCE_URL: jdbc:postgresql://${RDS_ENDPOINT}:5432/oficina48_db
-  SPRING_DATASOURCE_USERNAME: oficina48
+  APP_ENV: "k8s"
+  SPRING_PROFILES_ACTIVE: "prod"
+
+  SPRING_DATA_MONGODB_HOST: "${MONGO_ENDPOINT}"
+  SPRING_DATA_MONGODB_PORT: "27017"
+  SPRING_DATA_MONGODB_DATABASE: "oficina48"
+  SPRING_DATA_MONGODB_USERNAME: "oficina48"

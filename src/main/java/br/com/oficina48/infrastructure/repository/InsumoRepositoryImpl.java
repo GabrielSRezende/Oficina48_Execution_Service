@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import br.com.oficina48.infrastructure.repository.mongo.InsumoMongoRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,15 +13,14 @@ import br.com.oficina48.application.mapper.InsumoMapper;
 import br.com.oficina48.domain.model.Insumo;
 import br.com.oficina48.domain.repository.InsumoRepository;
 import br.com.oficina48.infrastructure.entity.InsumoEntity;
-import br.com.oficina48.infrastructure.repository.jpa.InsumoJpaRepository;
 
 @Repository
 public class InsumoRepositoryImpl implements InsumoRepository {
 
-    private final InsumoJpaRepository jpaRepository;
+    private final InsumoMongoRepository jpaRepository;
     private final InsumoMapper mapper;
 
-    public InsumoRepositoryImpl(InsumoJpaRepository jpaRepository, InsumoMapper mapper) {
+    public InsumoRepositoryImpl(InsumoMongoRepository jpaRepository, InsumoMapper mapper) {
         this.jpaRepository = jpaRepository;
         this.mapper = mapper;
     }

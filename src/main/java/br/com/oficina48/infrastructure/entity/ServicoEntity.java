@@ -1,28 +1,21 @@
 package br.com.oficina48.infrastructure.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "servico", schema = "catalogo_servicos")
+@Document(collection = "servicos")
 public class ServicoEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String nome;
 
     private String descricao;
 
-    @Column(name = "preco_base")
     private BigDecimal precoBase;
 
     private LocalDateTime deletedAt;
@@ -61,7 +54,11 @@ public class ServicoEntity {
 
     public LocalDateTime getDeletedAt() {
         return deletedAt;
-    }    
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public void setNome(String nome) {
         this.nome = nome;
@@ -77,5 +74,5 @@ public class ServicoEntity {
 
     public void setDeletedAt(LocalDateTime deletedAt) {
         this.deletedAt = deletedAt;
-    }    
+    }
 }

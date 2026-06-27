@@ -1,29 +1,25 @@
 package br.com.oficina48.infrastructure.entity;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "item_servico", schema = "ordem_servico")
+@Document(collection = "itens_servico")
 public class ItemServicoEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "ordem_servico_id")
-    private OrdemServicoEntity ordemServico;
+    private Long ordemServico;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "servico_id")
+    @DocumentReference
     private ServicoEntity servico;
 
     private Integer quantidade;
 
-    @Column(name = "valor_unitario", precision = 15, scale = 2)
     private BigDecimal valorUnitario;
 
     private LocalDateTime inicioExecucao;
@@ -33,7 +29,7 @@ public class ItemServicoEntity {
         return id;
     }
 
-    public OrdemServicoEntity getOrdemServico() {
+    public Long getOrdemServico() {
         return ordemServico;
     }
 
@@ -49,11 +45,19 @@ public class ItemServicoEntity {
         return valorUnitario;
     }
 
+    public LocalDateTime getInicioExecucao() {
+        return inicioExecucao;
+    }
+
+    public LocalDateTime getFimExecucao() {
+        return fimExecucao;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
 
-    public void setOrdemServico(OrdemServicoEntity ordemServico) {
+    public void setOrdemServico(Long ordemServico) {
         this.ordemServico = ordemServico;
     }
 
@@ -67,5 +71,13 @@ public class ItemServicoEntity {
 
     public void setValorUnitario(BigDecimal valorUnitario) {
         this.valorUnitario = valorUnitario;
+    }
+
+    public void setInicioExecucao(LocalDateTime inicioExecucao) {
+        this.inicioExecucao = inicioExecucao;
+    }
+
+    public void setFimExecucao(LocalDateTime fimExecucao) {
+        this.fimExecucao = fimExecucao;
     }
 }
