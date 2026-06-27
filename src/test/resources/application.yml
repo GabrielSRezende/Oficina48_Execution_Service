@@ -1,0 +1,30 @@
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+    listener:
+      auto-startup: false
+      missing-topics-fatal: false
+  mongodb:
+    uri: mongodb://localhost:27017/oficina48_execution_test
+    representation:
+      uuid: standard
+    auto-index-creation: false
+
+app:
+  kafka:
+    consumer:
+      group-id: oficina48-execution-service-test
+    topics:
+      diagnostico-solicitado: diagnostico-solicitado-test
+      diagnostico-concluido: diagnostico-concluido-test
+      diagnostico-falhou: diagnostico-falhou-test
+  os-service:
+    base-url: http://localhost:8081
+    callback-path: /api/ordens-servico/diagnostico/resultado
+    connect-timeout: 2s
+    read-timeout: 5s
+  saga:
+    callback-retry:
+      fixed-delay: 30000
+      initial-delay: 10000
+      max-attempts: 3
