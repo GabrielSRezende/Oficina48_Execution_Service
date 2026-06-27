@@ -1,41 +1,13 @@
 spring:
   application:
-    name: oficina48-execution-service
-  data:
-    mongodb:
-      uri: ${MONGO_URI:mongodb://localhost:27017/oficina48_execution}
-      auto-index-creation: true
-      uuid-representation: standard
-  kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
-    listener:
-      missing-topics-fatal: false
+    name: Oficina48
 
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info
-  endpoint:
-    health:
-      probes:
-        enabled: true
+  mvc:
+    servlet:
+      path: /api
 
-app:
-  kafka:
-    consumer:
-      group-id: ${KAFKA_CONSUMER_GROUP:oficina48-execution-service}
-    topics:
-      diagnostico-solicitado: ${KAFKA_TOPIC_DIAGNOSTICO_SOLICITADO:diagnostico-solicitado}
-      diagnostico-concluido: ${KAFKA_TOPIC_DIAGNOSTICO_CONCLUIDO:diagnostico-concluido}
-      diagnostico-falhou: ${KAFKA_TOPIC_DIAGNOSTICO_FALHOU:diagnostico-falhou}
-  os-service:
-    base-url: ${OS_SERVICE_BASE_URL:http://localhost:8081}
-    callback-path: ${OS_SERVICE_CALLBACK_PATH:/api/ordens-servico/diagnostico/resultado}
-    connect-timeout: ${OS_SERVICE_CONNECT_TIMEOUT:2s}
-    read-timeout: ${OS_SERVICE_READ_TIMEOUT:5s}
-  saga:
-    callback-retry:
-      fixed-delay: ${SAGA_CALLBACK_RETRY_FIXED_DELAY:30000}
-      initial-delay: ${SAGA_CALLBACK_RETRY_INITIAL_DELAY:10000}
-      max-attempts: ${SAGA_CALLBACK_RETRY_MAX_ATTEMPTS:5}
+server:
+  port: 8080
+
+orcamento:
+  output-path: ${ORCAMENTO_OUTPUT_PATH:/app/uploads}

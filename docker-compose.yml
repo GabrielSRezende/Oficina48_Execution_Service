@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  db:
+    image: mongo:6.0
+    container_name: execution-db
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  app:
+    build: .
+    container_name: execution-app
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8081:8081"
+      - "5006:5006"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+
+      SPRING_DATA_MONGODB_URI: mongodb://db:27017/execution_db
+      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5006"
+
+volumes:
+  mongo_data:
