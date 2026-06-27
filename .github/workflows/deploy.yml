@@ -73,6 +73,7 @@ jobs:
       - name: Apply ConfigMap
         env:
           MONGO_ENDPOINT: ${{ secrets.MONGO_ENDPOINT }}
+          SQS_ENDPOINT: ${{ secrets.SQS_ENDPOINT }}
         run: |
           envsubst < k8s/configmap.yaml.tpl | kubectl apply -f -
 
