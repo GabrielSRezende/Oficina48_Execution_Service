@@ -42,9 +42,6 @@ public class DiagnosticoSaga {
         DiagnosticoSaga saga = new DiagnosticoSaga();
         saga.setSagaId(sagaId);
         saga.setOrdemServicoId(event.ordemServicoId());
-        saga.setVeiculoId(event.veiculoId());
-        saga.setPlacaVeiculo(event.placaVeiculo());
-        saga.setModeloVeiculo(event.modeloVeiculo());
         saga.setSolicitacaoOriginal(event);
         saga.setStatus(DiagnosticoSagaStatus.RECEBIDO);
         saga.setCallbackTentativas(0);

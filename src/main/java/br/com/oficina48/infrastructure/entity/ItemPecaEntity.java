@@ -1,28 +1,24 @@
 package br.com.oficina48.infrastructure.entity;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
 import java.math.BigDecimal;
 
-@Entity
-@Table(name = "item_peca", schema = "ordem_servico")
+@Document(collection = "itens_peca")
 public class ItemPecaEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "ordem_servico_id")
-    private OrdemServicoEntity ordemServico;
+    private Long ordemServico;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "peca_id")
+    @DocumentReference
     private PecaEntity peca;
 
     private Integer quantidade;
 
-    @Column(name = "valor_unitario", precision = 15, scale = 2)
     private BigDecimal valorUnitario;
 
     /* GETTERS / SETTERS */
@@ -31,7 +27,7 @@ public class ItemPecaEntity {
         return id;
     }
 
-    public OrdemServicoEntity getOrdemServico() {
+    public Long getOrdemServico() {
         return ordemServico;
     }
 
@@ -51,7 +47,7 @@ public class ItemPecaEntity {
         this.id = id;
     }
 
-    public void setOrdemServico(OrdemServicoEntity ordemServico) {
+    public void setOrdemServico(Long ordemServico) {
         this.ordemServico = ordemServico;
     }
 

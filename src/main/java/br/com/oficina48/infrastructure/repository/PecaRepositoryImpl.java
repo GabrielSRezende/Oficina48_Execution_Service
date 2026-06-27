@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import br.com.oficina48.infrastructure.repository.mongo.PecaMongoRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,15 +13,14 @@ import br.com.oficina48.application.mapper.PecaMapper;
 import br.com.oficina48.domain.model.Peca;
 import br.com.oficina48.domain.repository.PecaRepository;
 import br.com.oficina48.infrastructure.entity.PecaEntity;
-import br.com.oficina48.infrastructure.repository.jpa.PecaJpaRepository;
 
 @Repository
 public class PecaRepositoryImpl implements PecaRepository {
 
-    private final PecaJpaRepository jpaRepository;
+    private final PecaMongoRepository jpaRepository;
     private final PecaMapper mapper;
 
-    public PecaRepositoryImpl(PecaJpaRepository jpaRepository, PecaMapper mapper) {
+    public PecaRepositoryImpl(PecaMongoRepository jpaRepository, PecaMapper mapper) {
         this.jpaRepository = jpaRepository;
         this.mapper = mapper;
     }

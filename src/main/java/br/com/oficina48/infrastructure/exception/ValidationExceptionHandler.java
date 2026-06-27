@@ -1,6 +1,5 @@
 package br.com.oficina48.infrastructure.exception;
 
-import org.hibernate.annotations.NotFound;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;

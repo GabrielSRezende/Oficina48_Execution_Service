@@ -4,7 +4,7 @@ import br.com.oficina48.application.mapper.ServicoMapper;
 import br.com.oficina48.domain.model.Servico;
 import br.com.oficina48.domain.repository.ServicoRepository;
 import br.com.oficina48.infrastructure.entity.ServicoEntity;
-import br.com.oficina48.infrastructure.repository.jpa.ServicoJpaRepository;
+import br.com.oficina48.infrastructure.repository.mongo.ServicoMongoRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,10 +15,10 @@ import java.util.Optional;
 @Repository
 public class ServicoRepositoryImpl implements ServicoRepository {
 
-    private final ServicoJpaRepository repository;
+    private final ServicoMongoRepository repository;
     private final ServicoMapper mapper;
 
-    public ServicoRepositoryImpl(ServicoJpaRepository repository, ServicoMapper mapper) {
+    public ServicoRepositoryImpl(ServicoMongoRepository repository, ServicoMapper mapper) {
         this.repository = repository;
         this.mapper = mapper;
     }

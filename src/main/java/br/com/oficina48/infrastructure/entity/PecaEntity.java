@@ -3,22 +3,17 @@ package br.com.oficina48.infrastructure.entity;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@Table(name = "peca", schema = "pecas")
+@Document(collection = "pecas")
 public class PecaEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String nome;
     private String codigoFabricante;
-    BigDecimal preco;
+    private BigDecimal preco;
     private Integer quantidadeEstoque;
     private LocalDateTime deletedAt;
 
@@ -38,7 +33,7 @@ public class PecaEntity {
     }
 
     public PecaEntity() {
-        
+
     }
 
     public Long getId() {
@@ -57,7 +52,7 @@ public class PecaEntity {
         return preco;
     }
 
-    public int getQuantidadeEstoque() {
+    public Integer getQuantidadeEstoque() {
         return quantidadeEstoque;
     }
 
@@ -88,5 +83,4 @@ public class PecaEntity {
     public void setDeletedAt(LocalDateTime deletedAt) {
         this.deletedAt = deletedAt;
     }
-
 }

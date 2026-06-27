@@ -3,23 +3,18 @@ package br.com.oficina48.infrastructure.entity;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@Table(name = "insumo", schema = "insumos")
+@Document(collection = "insumos")
 public class InsumoEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String nome;
     private String unidade;
     private BigDecimal precoUnitario;
-    public BigDecimal quantidadeEstoque;
+    private BigDecimal quantidadeEstoque;
     private LocalDateTime deletedAt;
 
     protected InsumoEntity(Long id, String nome, String unidade, BigDecimal precoUnitario, BigDecimal quantidadeEstoque) {
@@ -38,7 +33,7 @@ public class InsumoEntity {
     }
 
     public InsumoEntity() {
-        
+
     }
 
     public Long getId() {
