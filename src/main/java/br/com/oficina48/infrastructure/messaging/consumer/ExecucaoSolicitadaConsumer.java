@@ -17,6 +17,8 @@ public class ExecucaoSolicitadaConsumer {
     @SqsListener("execucao-solicitada")
     public void receber(ExecucaoSolicitadaEvent evento) {
 
+        System.out.println("Chegou aqui!");
+
         useCase.executar(evento.ordemServicoId());
 
     }
