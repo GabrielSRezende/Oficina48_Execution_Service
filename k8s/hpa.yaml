@@ -1,14 +1,18 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
+
 metadata:
-  name: oficina-api-hpa
+  name: execution-service-hpa
+
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: oficina-api
+    name: execution-service
+
   minReplicas: 1
-  maxReplicas: 2
+  maxReplicas: 1
+
   metrics:
     - type: Resource
       resource:

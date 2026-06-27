@@ -1,11 +1,15 @@
 apiVersion: v1
 kind: Service
+
 metadata:
-  name: oficina-api
+  name: execution-service
+
 spec:
   selector:
-    app: oficina-api
+    app: execution-service
+
   ports:
     - port: 80
       targetPort: 8080
+
   type: LoadBalancer
