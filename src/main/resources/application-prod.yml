@@ -8,6 +8,14 @@ spring:
       password: ${SPRING_DATA_MONGODB_PASSWORD}
       authentication-database: admin
 
+  cloud:
+    aws:
+      region:
+        static: us-east-1
+
+      sqs:
+        endpoint: ${SQS_ENDPOINT}
+
   sql:
     init:
       mode: always
