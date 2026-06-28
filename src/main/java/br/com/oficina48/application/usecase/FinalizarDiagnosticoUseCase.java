@@ -22,6 +22,10 @@ public class FinalizarDiagnosticoUseCase {
         final var ordemServico = this.ordemServicoRepository.buscarPorId(ordemServicoId)
                 .orElseThrow(() -> new EntityNotFoundException("Ordem de serviço com id [%s] não encontrado", ordemServicoId));
 
+        ordemServico.finalizarDiagnostico();
+
+        ordemServicoRepository.salvar(ordemServico);
+
         this.producer.enviarDiagnosticoFinalizado(
                 new DiagnosticoFinalizadoEvent(ordemServico)
         );

@@ -18,8 +18,6 @@ public class IniciarDiagnosticoUseCase {
 
         OrdemServico ordemServico = new OrdemServico(evento);
 
-        ordemServico.setOrdemServicoId(evento.ordemServicoId());
-
         ordemServico.iniciarDiagnostico();
 
         repository.salvar(ordemServico);

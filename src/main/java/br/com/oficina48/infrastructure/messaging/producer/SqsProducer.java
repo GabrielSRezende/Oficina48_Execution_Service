@@ -1,7 +1,6 @@
 package br.com.oficina48.infrastructure.messaging.producer;
 
-import br.com.oficina48.infrastructure.messaging.event.DiagnosticoFinalizadoEvent;
-import br.com.oficina48.infrastructure.messaging.event.ExecucaoFinalizadaEvent;
+import br.com.oficina48.infrastructure.messaging.event.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
@@ -51,4 +50,19 @@ public class SqsProducer {
             throw new RuntimeException(e);
         }
     }
-}
+
+    public void comunicarFalha(ComunicarFalhaEvent evento) {
+
+        try {
+            String json = objectMapper.writeValueAsString(evento);
+
+            sqsTemplate.send(to -> to
+                    .queue("falha-execution-service")
+                    .payload(json)
+            );
+
+        } catch (JsonProcessingException e) {
+            log.error("Erro ao serializar ComunicarFalhaEvent", e);
+            throw new RuntimeException(e);
+        }
+    }}

@@ -8,6 +8,8 @@ public record DiagnosticoSolicitadoEvent(
         String sagaId,
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSSSS", shape = JsonFormat.Shape.STRING)
         LocalDateTime occurredAt,
-        Long ordemServicoId
+        Long ordemServicoId,
+        Long veiculoId
+
 ) {
 }
