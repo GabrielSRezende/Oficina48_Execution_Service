@@ -1,14 +1,25 @@
 package br.com.oficina48.domain.model;
 
 import br.com.oficina48.domain.enums.StatusOrdemServico;
+import br.com.oficina48.infrastructure.messaging.event.DiagnosticoSolicitadoEvent;
 
 import java.time.LocalDateTime;
 
 public class OrdemServico {
 
+    private String sagaId;
     private Long ordemServicoId;
     private StatusOrdemServico status;
     private LocalDateTime dataInicio;
+
+    public OrdemServico() {
+    }
+
+    public OrdemServico(DiagnosticoSolicitadoEvent event) {
+        this.ordemServicoId = event.ordemServicoId();
+        this.sagaId = event.sagaId();
+        this.dataInicio = LocalDateTime.now();
+    }
 
     public Long getOrdemServicoId() {
         return ordemServicoId;
@@ -16,6 +27,14 @@ public class OrdemServico {
 
     public void setOrdemServicoId(Long ordemServicoId) {
         this.ordemServicoId = ordemServicoId;
+    }
+
+    public String getSagaId() {
+        return sagaId;
+    }
+
+    public void setSagaId(String sagaId) {
+        this.sagaId = sagaId;
     }
 
     public StatusOrdemServico getStatus() {
@@ -28,7 +47,6 @@ public class OrdemServico {
 
     public void iniciarDiagnostico() {
         this.status = StatusOrdemServico.EM_DIAGNOSTICO;
-        this.dataInicio = LocalDateTime.now();
     }
 
     public void iniciarExecucao() {
@@ -36,7 +54,7 @@ public class OrdemServico {
         this.dataInicio = LocalDateTime.now();
     }
 
-    public void finalizar() {
+    public void finalizarDiagnostico() {
         this.status = StatusOrdemServico.FINALIZADA;
     }
 }

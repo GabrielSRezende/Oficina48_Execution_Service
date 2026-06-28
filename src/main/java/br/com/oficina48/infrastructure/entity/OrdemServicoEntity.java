@@ -12,6 +12,8 @@ public class OrdemServicoEntity {
     @Id
     private Long ordemServicoId;
 
+    private String sagaId;
+
     private StatusOrdemServico status;
 
     private LocalDateTime dataInicio;
@@ -38,5 +40,13 @@ public class OrdemServicoEntity {
 
     public void setDataInicio(LocalDateTime dataInicio) {
         this.dataInicio = dataInicio;
+    }
+
+    public String getSagaId() {
+        return sagaId;
+    }
+
+    public void setSagaId(String sagaId) {
+        this.sagaId = sagaId;
     }
 }

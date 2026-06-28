@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.util.List;
 
 public record DiagnosticoConcluidoEvent(
-        String eventVersion,
         String sagaId,
         Long ordemServicoId,
         String status,

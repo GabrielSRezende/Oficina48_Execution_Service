@@ -27,7 +27,7 @@ public class DiagnosticoSolicitadoConsumer {
                     DiagnosticoSolicitadoEvent.class
             );
 
-            useCase.executar(evento.ordemServicoId());
+            useCase.executar(evento);
 
         } catch (Exception e) {
             System.err.println("Erro ao processar evento: " + e.getMessage());

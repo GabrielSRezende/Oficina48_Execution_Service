@@ -15,6 +15,7 @@ public class OrdemServicoMapper {
         entity.setOrdemServicoId(model.getOrdemServicoId());
         entity.setStatus(model.getStatus());
         entity.setDataInicio(model.getDataInicio());
+        entity.setSagaId(model.getSagaId());
 
         return entity;
     }
@@ -25,12 +26,14 @@ public class OrdemServicoMapper {
 
         model.setOrdemServicoId(entity.getOrdemServicoId());
 
+        model.setSagaId(entity.getSagaId());
+
         switch (entity.getStatus()) {
             case EM_DIAGNOSTICO -> model.iniciarDiagnostico();
             case EM_EXECUCAO -> model.iniciarExecucao();
             case FINALIZADA -> {
                 model.iniciarDiagnostico();
-                model.finalizar();
+                model.finalizarDiagnostico();
             }
         }
 

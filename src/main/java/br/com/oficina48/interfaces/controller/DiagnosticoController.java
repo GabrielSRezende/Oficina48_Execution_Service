@@ -2,6 +2,7 @@ package br.com.oficina48.interfaces.controller;
 
 import br.com.oficina48.application.usecase.FinalizarDiagnosticoUseCase;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,7 +17,8 @@ public class DiagnosticoController {
 
     @PostMapping("/{ordemServicoId}/finalizar")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void finalizar(@PathVariable Long ordemServicoId) {
+    public ResponseEntity<Void> finalizar(@PathVariable Long ordemServicoId) {
         useCase.executar(ordemServicoId);
+        return ResponseEntity.noContent().build();
     }
 }

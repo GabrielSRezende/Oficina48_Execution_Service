@@ -2,6 +2,7 @@ package br.com.oficina48.application.usecase;
 
 import br.com.oficina48.domain.model.OrdemServico;
 import br.com.oficina48.domain.repository.OrdemServicoRepository;
+import br.com.oficina48.infrastructure.messaging.event.DiagnosticoSolicitadoEvent;
 import org.springframework.transaction.annotation.Transactional;
 
 public class IniciarDiagnosticoUseCase {
@@ -13,10 +14,11 @@ public class IniciarDiagnosticoUseCase {
     }
 
     @Transactional
-    public void executar(Long ordemServicoId) {
+    public void executar(DiagnosticoSolicitadoEvent evento) {
 
-        OrdemServico ordemServico = new OrdemServico();
-        ordemServico.setOrdemServicoId(ordemServicoId);
+        OrdemServico ordemServico = new OrdemServico(evento);
+
+        ordemServico.setOrdemServicoId(evento.ordemServicoId());
 
         ordemServico.iniciarDiagnostico();
 
