@@ -171,13 +171,65 @@ jobs:
       - name: Status do Cluster
         if: always()
         run: |
-          kubectl get pods -o wide || true
-          kubectl get svc -o wide || true
-          kubectl get hpa -o wide || true
+          mkdir -p /tmp/logs
 
-      - name: Logs da Aplicacao
+          echo "=== PODS ===" | tee /tmp/logs/cluster-status.txt
+          kubectl get pods -o wide >> /tmp/logs/cluster-status.txt 2>&1 || true
+          echo "" >> /tmp/logs/cluster-status.txt
+
+          echo "=== SERVICES ===" >> /tmp/logs/cluster-status.txt
+          kubectl get svc -o wide >> /tmp/logs/cluster-status.txt 2>&1 || true
+          echo "" >> /tmp/logs/cluster-status.txt
+
+          echo "=== HPA ===" >> /tmp/logs/cluster-status.txt
+          kubectl get hpa -o wide >> /tmp/logs/cluster-status.txt 2>&1 || true
+          echo "" >> /tmp/logs/cluster-status.txt
+
+          echo "=== DEPLOYMENT ===" >> /tmp/logs/cluster-status.txt
+          kubectl describe deployment os-service >> /tmp/logs/cluster-status.txt 2>&1 || true
+          echo "" >> /tmp/logs/cluster-status.txt
+
+          echo "=== EVENTOS ===" >> /tmp/logs/cluster-status.txt
+          kubectl get events --sort-by='.lastTimestamp' >> /tmp/logs/cluster-status.txt 2>&1 || true
+
+          cat /tmp/logs/cluster-status.txt
+
+      - name: Captura Logs da Aplicação
         if: always()
         run: |
-          kubectl logs \
-            -l app=execution-service \
-            --tail=100 || true
+          mkdir -p /tmp/logs
+
+          echo "=== LOGS ATUAIS ===" | tee /tmp/logs/app-logs.txt
+          kubectl logs -l app=os-service --tail=500 --timestamps=true >> /tmp/logs/app-logs.txt 2>&1 || true
+
+          echo "" >> /tmp/logs/app-logs.txt
+          echo "=== LOGS ANTERIORES (POD QUE FALHOU) ===" >> /tmp/logs/app-logs.txt
+          kubectl logs -l app=os-service --previous --tail=500 --timestamps=true >> /tmp/logs/app-logs.txt 2>&1 || true
+
+          echo "" >> /tmp/logs/app-logs.txt
+          echo "=== LOGS TODOS OS CONTAINERS ===" >> /tmp/logs/app-logs.txt
+          kubectl logs -l app=os-service --all-containers=true >> /tmp/logs/app-logs.txt 2>&1 || true
+
+          cat /tmp/logs/app-logs.txt
+
+      - name: Captura Descrição dos Pods
+        if: always()
+        run: |
+          mkdir -p /tmp/logs
+
+          echo "=== POD DETAILS ===" | tee /tmp/logs/pod-details.txt
+          kubectl describe pod -l app=os-service >> /tmp/logs/pod-details.txt 2>&1 || true
+
+          echo "" >> /tmp/logs/pod-details.txt
+          echo "=== DEPLOYMENT DETAILS ===" >> /tmp/logs/pod-details.txt
+          kubectl describe deployment os-service >> /tmp/logs/pod-details.txt 2>&1 || true
+
+          cat /tmp/logs/pod-details.txt
+
+      - name: Upload logs como artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-logs-${{ github.run_number }}
+          path: /tmp/logs/
+          retention-days: 7
