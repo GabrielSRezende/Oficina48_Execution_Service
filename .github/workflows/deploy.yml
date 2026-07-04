@@ -171,6 +171,24 @@ jobs:
           
           echo "✅ Rollout completado"
 
+      - name: 🔍 Capturar logs completos da app
+        if: always()
+        run: |
+          echo "=== LOGS COMPLETOS (últimas 500 linhas) ===" >> /tmp/logs/debug.log
+          kubectl logs -l app=execution-service --tail=500 >> /tmp/logs/debug.log 2>&1 || true
+          
+          echo "=== TESTE DE CURL DENTRO DO POD ===" >> /tmp/logs/debug.log
+          POD_NAME=$(kubectl get pods -l app=execution-service -o jsonpath='{.items[0].metadata.name}')
+          kubectl exec -it $POD_NAME -- curl http://localhost:8080/api/actuator/health >> /tmp/logs/debug.log 2>&1 || true
+          
+          echo "=== DESCRIBE POD DETALHADO ===" >> /tmp/logs/debug.log
+          kubectl describe pod $POD_NAME >> /tmp/logs/debug.log 2>&1 || true
+          
+          echo "=== STATUS DO CONTAINER ===" >> /tmp/logs/debug.log
+          kubectl get pod $POD_NAME -o jsonpath='{.status.containerStatuses[0]}' | jq . >> /tmp/logs/debug.log 2>&1 || true
+          
+          cat /tmp/logs/debug.log
+
       # Debug imediato após rollout
       - name: Debug Pós-Rollout (Imediato)
         if: always()
