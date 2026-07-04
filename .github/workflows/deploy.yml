@@ -206,6 +206,30 @@ jobs:
           echo "=== EVENTOS DO POD ===" 
           kubectl describe pod -l app=execution-service | grep -A 50 "Events:" || true
 
+      - name: 🔥 Debug dentro do container
+        if: always()
+        run: |
+          mkdir -p /tmp/logs
+          
+          POD_NAME=$(kubectl get pods -l app=execution-service -o jsonpath='{.items[0].metadata.name}')
+          
+          echo "=== PROCESSOS RODANDO ===" > /tmp/logs/debug-container.log
+          kubectl exec $POD_NAME -- ps aux >> /tmp/logs/debug-container.log 2>&1 || true
+          
+          echo "" >> /tmp/logs/debug-container.log
+          echo "=== NEWRELIC LOG ===" >> /tmp/logs/debug-container.log
+          kubectl exec $POD_NAME -- cat /app/newrelic/logs/newrelic_agent.log >> /tmp/logs/debug-container.log 2>&1 || true
+          
+          echo "" >> /tmp/logs/debug-container.log
+          echo "=== JSTACK (stack trace da JVM) ===" >> /tmp/logs/debug-container.log
+          kubectl exec $POD_NAME -- jstack 1 >> /tmp/logs/debug-container.log 2>&1 || true
+          
+          echo "" >> /tmp/logs/debug-container.log
+          echo "=== DMESG ===" >> /tmp/logs/debug-container.log
+          kubectl exec $POD_NAME -- dmesg | tail -20 >> /tmp/logs/debug-container.log 2>&1 || true
+          
+          cat /tmp/logs/debug-container.log
+
       # Debug imediato após rollout
       - name: Debug Pós-Rollout (Imediato)
         if: always()
