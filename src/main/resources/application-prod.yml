@@ -16,10 +16,10 @@ spring:
       sqs:
         endpoint: ${SQS_ENDPOINT}
 
-  sql:
-    init:
-      mode: always
-      data-locations: classpath:db/init.sql
+  # sql:
+  #   init:
+  #     mode: always
+  #     data-locations: classpath:db/init.sql
 
 logging:
   level:
