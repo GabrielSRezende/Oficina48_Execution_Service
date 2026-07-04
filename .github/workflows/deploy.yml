@@ -194,6 +194,18 @@ jobs:
 
           cat /tmp/logs/debug.log
 
+      - name: 🔍 Ver TODOS os logs (sem limite)
+        if: always()
+        run: |
+          mkdir -p /tmp/logs
+          echo "=== TODOS OS LOGS SEM TRUNCAR ===" > /tmp/logs/full-logs.txt
+          kubectl logs -l app=execution-service --tail=-1 >> /tmp/logs/full-logs.txt 2>&1 || true
+          cat /tmp/logs/full-logs.txt
+          
+          echo ""
+          echo "=== EVENTOS DO POD ===" 
+          kubectl describe pod -l app=execution-service | grep -A 50 "Events:" || true
+
       # Debug imediato após rollout
       - name: Debug Pós-Rollout (Imediato)
         if: always()
