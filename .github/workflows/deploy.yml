@@ -230,6 +230,27 @@ jobs:
           
           cat /tmp/logs/debug-container.log
 
+      - name: 🔥 Capturar logs até ficar pronto ou dar erro
+        if: always()
+        run: |
+          mkdir -p /tmp/logs
+          POD_NAME=$(kubectl get pods -l app=execution-service -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
+          
+          if [ -z "$POD_NAME" ]; then
+            echo "Pod não encontrado, aguardando..."
+            sleep 5
+            POD_NAME=$(kubectl get pods -l app=execution-service -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
+          fi
+          
+          echo "Capturando logs de $POD_NAME por 60 segundos..."
+          kubectl logs -f $POD_NAME --tail=100 2>&1 | head -500 > /tmp/logs/live-logs.txt &
+          LOGS_PID=$!
+          
+          sleep 60
+          kill $LOGS_PID 2>/dev/null || true
+          
+          cat /tmp/logs/live-logs.txt
+
       # Debug imediato após rollout
       - name: Debug Pós-Rollout (Imediato)
         if: always()
