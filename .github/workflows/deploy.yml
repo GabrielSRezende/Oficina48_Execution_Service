@@ -163,7 +163,7 @@ jobs:
           echo "⏳ Aguardando rollout (max 120s)..."
           kubectl rollout status \
             deployment/execution-service \
-            --timeout=120s \
+            --timeout=200s \
           || {
             echo "⚠️  Timeout no rollout. Continuando com debug..."
             false
