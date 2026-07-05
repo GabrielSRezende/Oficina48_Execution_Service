@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 public class Peca {
-    private Long id;
+    private String id;
     private String nome;
     private String codigoFabricante;
     private BigDecimal preco;
@@ -23,7 +23,7 @@ public class Peca {
         this.quantidadeEstoque = quantidadeEstoque;
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
@@ -43,7 +43,7 @@ public class Peca {
         return quantidadeEstoque;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 

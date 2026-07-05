@@ -19,7 +19,7 @@ public class ExecucaoSolicitadaConsumer {
 
         System.out.println("Chegou aqui!");
 
-        useCase.executar(evento.ordemServicoId());
+        useCase.executar(evento);
 
     }
 }

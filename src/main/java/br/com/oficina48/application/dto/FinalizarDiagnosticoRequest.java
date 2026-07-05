@@ -9,7 +9,7 @@ public record FinalizarDiagnosticoRequest(
         List<ItemFinalizacaoRequest> servicos
 ) {
     public record ItemFinalizacaoRequest(
-            Long id,
+            String id,
             String nome,
             BigDecimal preco
     ) {

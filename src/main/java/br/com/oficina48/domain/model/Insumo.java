@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 public class Insumo {
-    private Long id;
+    private String id;
     public String nome;
     public String unidade;
     public BigDecimal precoUnitario;
@@ -23,7 +23,7 @@ public class Insumo {
         this.quantidadeEstoque = quantidadeEstoque;
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
@@ -43,7 +43,7 @@ public class Insumo {
         return quantidadeEstoque;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 

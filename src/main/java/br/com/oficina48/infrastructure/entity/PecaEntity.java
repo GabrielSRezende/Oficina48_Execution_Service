@@ -10,14 +10,14 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public class PecaEntity {
 
     @Id
-    private Long id;
+    private String id;
     private String nome;
     private String codigoFabricante;
     private BigDecimal preco;
     private Integer quantidadeEstoque;
     private LocalDateTime deletedAt;
 
-    protected PecaEntity(Long id, String nome, String codigoFabricante, BigDecimal preco, int quantidadeEstoque) {
+    protected PecaEntity(String id, String nome, String codigoFabricante, BigDecimal preco, int quantidadeEstoque) {
         this.id = id;
         this.nome = nome;
         this.codigoFabricante = codigoFabricante;
@@ -36,7 +36,7 @@ public class PecaEntity {
 
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
@@ -60,7 +60,7 @@ public class PecaEntity {
         return deletedAt;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 

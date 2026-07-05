@@ -30,7 +30,7 @@ public class OrdemServicoRepositoryImpl implements OrdemServicoRepository {
     @Override
     public Optional<OrdemServico> buscarPorId(Long ordemServicoId) {
 
-        return repository.findById(ordemServicoId)
+        return repository.findByOrdemServicoId(ordemServicoId)
                 .map(OrdemServicoMapper::toModel);
     }
 }
