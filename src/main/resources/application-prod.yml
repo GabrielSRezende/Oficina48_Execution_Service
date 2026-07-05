@@ -16,6 +16,11 @@ spring:
       sqs:
         endpoint: ${SQS_ENDPOINT}
 
+  # sql:
+  #   init:
+  #     mode: always
+  #     data-locations: classpath:db/init.sql
+
 logging:
   level:
     org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE

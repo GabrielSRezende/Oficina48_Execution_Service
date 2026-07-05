@@ -50,134 +50,355 @@ jobs:
 
       - name: Build e Push Docker
         run: |
-          IMAGE_TAG=${GITHUB_SHA}
-
+          IMAGE_TAG=${GITHUB_SHA:0:8}
           echo "IMAGE_TAG=$IMAGE_TAG" >> $GITHUB_ENV
-
-          docker build \
-            -t $ECR_REPOSITORY:$IMAGE_TAG .
-
-          docker tag \
-            $ECR_REPOSITORY:$IMAGE_TAG \
-            $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
-
-          docker push \
-            $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          
+          docker build -t $ECR_REPOSITORY:$IMAGE_TAG .
+          docker tag $ECR_REPOSITORY:$IMAGE_TAG $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          
+          echo "✅ Docker image pushed: $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
 
       - name: Update kubeconfig
         run: |
           aws eks update-kubeconfig \
             --region $AWS_REGION \
             --name $CLUSTER_NAME
+          
+          echo "✅ kubeconfig atualizado"
 
+      # DEBUG: Verifica se os secrets estão definidos
+      - name: Debug - Verifica Secrets
+        run: |
+          echo "=== VERIFICAÇÃO DE SECRETS ==="
+          echo "MONGO_ENDPOINT: ${{ secrets.MONGO_ENDPOINT }}"
+          echo "SQS_ENDPOINT: ${{ secrets.SQS_ENDPOINT }}"
+          echo "DB_PASSWORD: ${{ secrets.DB_PASSWORD != '' && '✅ Definido' || '❌ Vazio' }}"
+          echo "NEW_RELIC_LICENSE_KEY: ${{ secrets.NEW_RELIC_LICENSE_KEY != '' && '✅ Definido' || '❌ Vazio' }}"
+
+      # IMPORTANT: Aplica o ConfigMap com substituição de variáveis
       - name: Apply ConfigMap
         env:
           MONGO_ENDPOINT: ${{ secrets.MONGO_ENDPOINT }}
           SQS_ENDPOINT: ${{ secrets.SQS_ENDPOINT }}
         run: |
-          envsubst < k8s/configmap.yaml.tpl | kubectl apply -f -
+          mkdir -p /tmp/k8s-debug
+          
+          echo "=== ANTES DO ENVSUBST ==="
+          cat k8s/configmap.yaml.tpl
+          
+          envsubst < k8s/configmap.yaml.tpl > /tmp/k8s-debug/configmap-rendered.yaml
+          
+          echo ""
+          echo "=== DEPOIS DO ENVSUBST ==="
+          cat /tmp/k8s-debug/configmap-rendered.yaml
+          
+          kubectl apply -f /tmp/k8s-debug/configmap-rendered.yaml
+          
+          echo "✅ ConfigMap aplicado"
 
+      # Valida se ConfigMap foi criado corretamente
+      - name: Valida ConfigMap
+        run: |
+          echo "=== VALIDAÇÃO DO CONFIGMAP ==="
+          kubectl get configmap execution-service-config -o yaml
+          
+          MONGO_HOST=$(kubectl get configmap execution-service-config -o jsonpath='{.data.SPRING_DATA_MONGODB_HOST}')
+          if [ -z "$MONGO_HOST" ] || [ "$MONGO_HOST" = "\${MONGO_ENDPOINT}" ]; then
+            echo "❌ ERRO: MONGO_ENDPOINT não foi substituído!"
+            echo "Valor: $MONGO_HOST"
+            exit 1
+          fi
+          echo "✅ ConfigMap validado: MONGO_HOST=$MONGO_HOST"
+
+      # Aplica o Secret
       - name: Apply Secret
         run: |
           kubectl create secret generic execution-service-secret \
             --from-literal=SPRING_DATA_MONGODB_PASSWORD='${{ secrets.DB_PASSWORD }}' \
             --from-literal=NEW_RELIC_LICENSE_KEY='${{ secrets.NEW_RELIC_LICENSE_KEY }}' \
             --dry-run=client -o yaml | kubectl apply -f -
+          
+          echo "✅ Secret aplicado"
 
+      # Valida se Secret foi criado
+      - name: Valida Secret
+        run: |
+          echo "=== VALIDAÇÃO DO SECRET ==="
+          kubectl get secret execution-service-secret -o yaml | grep -E 'name:|key:'
+          echo "✅ Secret validado"
+
+      # Deploy da aplicação
       - name: Deploy Application
         run: |
-          sed "s/__IMAGE_TAG__/${IMAGE_TAG}/g" \
-            k8s/deployment.yaml | kubectl apply -f -
-
+          mkdir -p /tmp/k8s-debug
+          
+          sed "s/__IMAGE_TAG__/${IMAGE_TAG}/g" k8s/deployment.yaml > /tmp/k8s-debug/deployment-rendered.yaml
+          
+          echo "=== DEPLOYMENT RENDERIZADO ==="
+          cat /tmp/k8s-debug/deployment-rendered.yaml
+          
+          kubectl apply -f /tmp/k8s-debug/deployment-rendered.yaml
           kubectl apply -f k8s/service.yaml
           kubectl apply -f k8s/hpa.yaml
+          
+          echo "✅ Aplicação deployada"
 
-      - name: Rollout
+      # Mostra status antes do restart
+      - name: Status Pré-Rollout
         run: |
-          kubectl rollout restart deployment/execution-service
+          echo "=== PODS ANTES DO ROLLOUT ==="
+          kubectl get pods -o wide
+          
+          echo ""
+          echo "=== DEPLOYMENT ANTES DO ROLLOUT ==="
+          kubectl get deployment execution-service -o wide
 
+      # Restart com timeout curto
+      - name: Rollout Restart
+        run: |
+          echo "🔄 Iniciando rollout restart..."
+          kubectl rollout restart deployment/execution-service
+          
+          echo "⏳ Aguardando rollout (max 120s)..."
           kubectl rollout status \
             deployment/execution-service \
-            --timeout=600s
+            --timeout=200s \
+          || {
+            echo "⚠️  Timeout no rollout. Continuando com debug..."
+            false
+          }
+          
+          echo "✅ Rollout completado"
 
+      - name: 🔍 Capturar logs completos da app
+        if: always()
+        run: |
+          mkdir -p /tmp/logs
+
+          echo "=== LOGS COMPLETOS (últimas 500 linhas) ===" > /tmp/logs/debug.log
+          kubectl logs -l app=execution-service --tail=500 >> /tmp/logs/debug.log 2>&1 || true
+
+          echo "" >> /tmp/logs/debug.log
+          echo "=== TESTE DE CURL DENTRO DO POD ===" >> /tmp/logs/debug.log
+          POD_NAME=$(kubectl get pods -l app=execution-service -o jsonpath='{.items[0].metadata.name}')
+          kubectl exec $POD_NAME -- curl -v http://localhost:8080/api/actuator/health >> /tmp/logs/debug.log 2>&1 || true
+
+          echo "" >> /tmp/logs/debug.log
+          echo "=== STATUS DETALHADO DO CONTAINER ===" >> /tmp/logs/debug.log
+          kubectl get pod $POD_NAME -o jsonpath='{.status.containerStatuses[0]}' | jq . >> /tmp/logs/debug.log 2>&1 || true
+
+          echo "" >> /tmp/logs/debug.log
+          echo "=== ENVIRONMENT VARIABLES ===" >> /tmp/logs/debug.log
+          kubectl exec $POD_NAME -- env | grep -i spring >> /tmp/logs/debug.log 2>&1 || true
+
+          cat /tmp/logs/debug.log
+
+      - name: 🔍 Ver TODOS os logs (sem limite)
+        if: always()
+        run: |
+          mkdir -p /tmp/logs
+          echo "=== TODOS OS LOGS SEM TRUNCAR ===" > /tmp/logs/full-logs.txt
+          kubectl logs -l app=execution-service --tail=-1 >> /tmp/logs/full-logs.txt 2>&1 || true
+          cat /tmp/logs/full-logs.txt
+          
+          echo ""
+          echo "=== EVENTOS DO POD ===" 
+          kubectl describe pod -l app=execution-service | grep -A 50 "Events:" || true
+
+      - name: 🔥 Debug dentro do container
+        if: always()
+        run: |
+          mkdir -p /tmp/logs
+          
+          POD_NAME=$(kubectl get pods -l app=execution-service -o jsonpath='{.items[0].metadata.name}')
+          
+          echo "=== PROCESSOS RODANDO ===" > /tmp/logs/debug-container.log
+          kubectl exec $POD_NAME -- ps aux >> /tmp/logs/debug-container.log 2>&1 || true
+          
+          echo "" >> /tmp/logs/debug-container.log
+          echo "=== NEWRELIC LOG ===" >> /tmp/logs/debug-container.log
+          kubectl exec $POD_NAME -- cat /app/newrelic/logs/newrelic_agent.log >> /tmp/logs/debug-container.log 2>&1 || true
+          
+          echo "" >> /tmp/logs/debug-container.log
+          echo "=== JSTACK (stack trace da JVM) ===" >> /tmp/logs/debug-container.log
+          kubectl exec $POD_NAME -- jstack 1 >> /tmp/logs/debug-container.log 2>&1 || true
+          
+          echo "" >> /tmp/logs/debug-container.log
+          echo "=== DMESG ===" >> /tmp/logs/debug-container.log
+          kubectl exec $POD_NAME -- dmesg | tail -20 >> /tmp/logs/debug-container.log 2>&1 || true
+          
+          cat /tmp/logs/debug-container.log
+
+      - name: 🔥 Capturar logs até ficar pronto ou dar erro
+        if: always()
+        run: |
+          mkdir -p /tmp/logs
+          POD_NAME=$(kubectl get pods -l app=execution-service -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
+          
+          if [ -z "$POD_NAME" ]; then
+            echo "Pod não encontrado, aguardando..."
+            sleep 5
+            POD_NAME=$(kubectl get pods -l app=execution-service -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
+          fi
+          
+          echo "Capturando logs de $POD_NAME por 60 segundos..."
+          kubectl logs -f $POD_NAME --tail=100 2>&1 | head -500 > /tmp/logs/live-logs.txt &
+          LOGS_PID=$!
+          
+          sleep 60
+          kill $LOGS_PID 2>/dev/null || true
+          
+          cat /tmp/logs/live-logs.txt
+
+      # Debug imediato após rollout
+      - name: Debug Pós-Rollout (Imediato)
+        if: always()
+        run: |
+          echo "=== PODS PÓS-ROLLOUT ==="
+          kubectl get pods -o wide
+          
+          echo ""
+          echo "=== STATUS DOS PODS ==="
+          kubectl get pods -l app=execution-service -o json | \
+            jq '.items[] | {name: .metadata.name, phase: .status.phase, ready: .status.conditions[] | select(.type=="Ready") | .status}'
+          
+          echo ""
+          echo "=== PRIMEIROS LOGS (últimas 50 linhas) ==="
+          kubectl logs -l app=execution-service --tail=50 --timestamps=true 2>/dev/null || echo "❌ Sem logs ainda"
+
+      # Aguarda LoadBalancer
       - name: Aguarda LoadBalancer
         id: lb
         run: |
-
-          echo "Aguardando LoadBalancer..."
-
-          for i in {1..30}; do
-
+          echo "⏳ Aguardando LoadBalancer..."
+          
+          for i in {1..20}; do
             HOSTNAME=$(kubectl get svc execution-service \
               -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' \
               2>/dev/null || true)
-
+          
             if [ -n "$HOSTNAME" ]; then
               echo "url=$HOSTNAME" >> $GITHUB_OUTPUT
-              echo "LB URL: $HOSTNAME"
+              echo "✅ LoadBalancer pronto: $HOSTNAME"
               exit 0
             fi
-
-            echo "Tentativa $i..."
-            sleep 15
-
+          
+            echo "Tentativa $i/20 - aguardando LoadBalancer..."
+            sleep 5
           done
-
+          
+          echo "❌ LoadBalancer não ficou pronto em 100s"
           exit 1
 
+      # Exibe URL
       - name: Exibe URL da LoadBalancer
+        if: success()
         run: |
           URL="${{ steps.lb.outputs.url }}"
           echo "### 🔗 Execution Service - LoadBalancer URL" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "\`http://${URL}\`" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "============================================="
-          echo " LB URL: http://${URL}"
-          echo "============================================="
+          echo "✅ Acesse: http://${URL}"
 
-      - name: Instala PyNaCl
-        run: pip install PyNaCl
-
-      - name: Atualiza EXECUTION_SERVICE_URL no repo API Gateway
-        env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
-          EXECUTION_SERVICE_URL: ${{ steps.lb.outputs.url }}
-          APP_REPO: GabrielSRezende/Oficina48_InfraAPIGateway
-
+      # Testa health check
+      - name: Valida Health Check
+        if: success()
+        continue-on-error: true
         run: |
-          set -euo pipefail
+          URL="${{ steps.lb.outputs.url }}"
+          echo "🧪 Testando health check em http://${URL}/api/actuator/health..."
+          
+          for i in {1..10}; do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://${URL}/api/actuator/health 2>/dev/null || echo "000")
+            if [ "$STATUS" = "200" ]; then
+              echo "✅ Health check OK (HTTP $STATUS)"
+              exit 0
+            fi
+            echo "Tentativa $i/10 - HTTP Status: $STATUS"
+            sleep 3
+          done
+          
+          echo "⚠️  Health check ainda não respondendo"
 
-          PUB_KEY_RESPONSE=$(curl -s \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${APP_REPO}/actions/secrets/public-key")
-
-          KEY_ID=$(echo "$PUB_KEY_RESPONSE" | jq -r '.key_id')
-          PUBLIC_KEY=$(echo "$PUB_KEY_RESPONSE" | jq -r '.key')
-
-          ENCRYPTED=$(PUBLIC_KEY="${PUBLIC_KEY}" \
-            SECRET_VALUE="${EXECUTION_SERVICE_URL}" \
-            python3 scripts/encrypt_secret.py)
-
-          curl -s -X PUT \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${APP_REPO}/actions/secrets/EXECUTION_SERVICE_URL" \
-            -d "{\"encrypted_value\":\"${ENCRYPTED}\",\"key_id\":\"${KEY_ID}\"}"
-
-          echo "Secret EXECUTION_SERVICE_URL atualizado"
-
-      - name: Status do Cluster
+      # Captura logs finais
+      - name: Captura Logs Completos
         if: always()
         run: |
-          kubectl get pods -o wide || true
-          kubectl get svc -o wide || true
-          kubectl get hpa -o wide || true
+          mkdir -p /tmp/logs
+          
+          echo "=== LOGS DA APLICAÇÃO (últimas 200 linhas) ===" | tee /tmp/logs/app-logs.txt
+          kubectl logs -l app=execution-service --tail=200 --timestamps=true >> /tmp/logs/app-logs.txt 2>&1 || true
+          
+          echo "" >> /tmp/logs/app-logs.txt
+          echo "=== LOGS TODOS OS CONTAINERS ===" >> /tmp/logs/app-logs.txt
+          kubectl logs -l app=execution-service --all-containers=true --tail=200 >> /tmp/logs/app-logs.txt 2>&1 || true
+          
+          cat /tmp/logs/app-logs.txt
 
-      - name: Logs da Aplicacao
+      # Status final do cluster
+      - name: Status Final do Cluster
         if: always()
         run: |
-          kubectl logs \
-            -l app=execution-service \
-            --tail=100 || true
+          mkdir -p /tmp/logs
+          
+          echo "=== STATUS FINAL ===" | tee /tmp/logs/cluster-status.txt
+          echo "" >> /tmp/logs/cluster-status.txt
+          
+          echo "PODS:" >> /tmp/logs/cluster-status.txt
+          kubectl get pods -o wide >> /tmp/logs/cluster-status.txt 2>&1 || true
+          echo "" >> /tmp/logs/cluster-status.txt
+          
+          echo "SERVICES:" >> /tmp/logs/cluster-status.txt
+          kubectl get svc -o wide >> /tmp/logs/cluster-status.txt 2>&1 || true
+          echo "" >> /tmp/logs/cluster-status.txt
+          
+          echo "HPA:" >> /tmp/logs/cluster-status.txt
+          kubectl get hpa -o wide >> /tmp/logs/cluster-status.txt 2>&1 || true
+          echo "" >> /tmp/logs/cluster-status.txt
+          
+          echo "DEPLOYMENT:" >> /tmp/logs/cluster-status.txt
+          kubectl describe deployment execution-service >> /tmp/logs/cluster-status.txt 2>&1 || true
+          echo "" >> /tmp/logs/cluster-status.txt
+          
+          echo "EVENTOS RECENTES:" >> /tmp/logs/cluster-status.txt
+          kubectl get events --sort-by='.lastTimestamp' | tail -20 >> /tmp/logs/cluster-status.txt 2>&1 || true
+          
+          cat /tmp/logs/cluster-status.txt
+
+      # Descrição dos pods para debug
+      - name: Descrição dos Pods (Debug)
+        if: always()
+        run: |
+          mkdir -p /tmp/logs
+          
+          echo "=== DESCRIBE PODS ===" | tee /tmp/logs/pod-details.txt
+          kubectl describe pod -l app=execution-service >> /tmp/logs/pod-details.txt 2>&1 || true
+          
+          cat /tmp/logs/pod-details.txt
+
+      # Upload de artifacts
+      - name: Upload Logs como Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-logs-${{ github.run_number }}
+          path: /tmp/logs/
+          retention-days: 7
+
+      # Sumário final
+      - name: Sumário do Workflow
+        if: always()
+        run: |
+          echo "## 📊 Workflow Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Image Tag**: ${{ env.IMAGE_TAG }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Cluster**: ${{ env.CLUSTER_NAME }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Region**: ${{ env.AWS_REGION }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if kubectl get pods -l app=execution-service -o json | jq -e '.items[0]' > /dev/null 2>&1; then
+            STATUS=$(kubectl get pods -l app=execution-service -o jsonpath='{.items[0].status.phase}')
+            echo "- **Pod Status**: $STATUS" >> $GITHUB_STEP_SUMMARY
+          fi
