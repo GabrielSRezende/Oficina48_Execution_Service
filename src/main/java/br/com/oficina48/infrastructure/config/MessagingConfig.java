@@ -1,11 +1,13 @@
 package br.com.oficina48.infrastructure.config;
 
 import br.com.oficina48.infrastructure.messaging.producer.SqsProducer;
+import br.com.oficina48.infrastructure.properties.QueueProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
 @Configuration
 public class MessagingConfig {
 
@@ -17,8 +19,9 @@ public class MessagingConfig {
     )
     public SqsProducer sqsProducer(
             SqsTemplate sqsTemplate,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            QueueProperties queueProperties) {
 
-        return new SqsProducer(sqsTemplate, objectMapper);
+        return new SqsProducer(sqsTemplate, objectMapper, queueProperties);
     }
 }

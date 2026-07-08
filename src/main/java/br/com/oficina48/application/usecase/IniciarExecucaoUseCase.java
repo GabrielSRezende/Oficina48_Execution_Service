@@ -3,7 +3,6 @@ package br.com.oficina48.application.usecase;
 import br.com.oficina48.domain.enums.MotivoErro;
 import br.com.oficina48.domain.model.OrdemServico;
 import br.com.oficina48.domain.repository.OrdemServicoRepository;
-import br.com.oficina48.domain.saga.DiagnosticoSagaRepository;
 import br.com.oficina48.infrastructure.messaging.event.ComunicarFalhaEvent;
 import br.com.oficina48.infrastructure.messaging.event.ExecucaoSolicitadaEvent;
 import br.com.oficina48.infrastructure.messaging.producer.SqsProducer;
@@ -12,20 +11,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class IniciarExecucaoUseCase {
 
     private final OrdemServicoRepository repository;
-    private final DiagnosticoSagaRepository diagnosticoSagaRepository;
     private final SqsProducer producer;
 
     public IniciarExecucaoUseCase(OrdemServicoRepository repository) {
-        this(repository, null, null);
+        this(repository, null);
     }
 
     public IniciarExecucaoUseCase(
             OrdemServicoRepository repository,
-            DiagnosticoSagaRepository diagnosticoSagaRepository,
             SqsProducer producer
     ) {
         this.repository = repository;
-        this.diagnosticoSagaRepository = diagnosticoSagaRepository;
         this.producer = producer;
     }
 
@@ -43,8 +39,7 @@ public class IniciarExecucaoUseCase {
 
     @Transactional
     public void executar(ExecucaoSolicitadaEvent evento) {
-        if (diagnosticoSagaRepository != null
-                && diagnosticoSagaRepository.findBySagaId(evento.sagaId()).isEmpty()) {
+        if (repository.buscarPorSagaId(evento.sagaId()).isEmpty()) {
             comunicarFalha(evento.ordemServicoId(), evento.sagaId());
             return;
         }

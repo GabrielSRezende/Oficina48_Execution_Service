@@ -19,7 +19,7 @@ public class DiagnosticoSolicitadoConsumer {
         this.objectMapper = objectMapper;
     }
 
-    @SqsListener("diagnostico-solicitado")
+    @SqsListener("${queue.diagnostico-solicitado}${SUFIXO_LOCAL:}")
     public void receber(Message<String> message) {
         try {
             DiagnosticoSolicitadoEvent evento = objectMapper.readValue(

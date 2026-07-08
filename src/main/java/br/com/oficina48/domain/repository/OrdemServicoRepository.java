@@ -11,4 +11,6 @@ public interface OrdemServicoRepository {
     OrdemServico salvar(OrdemServico ordemServico);
 
     Optional<OrdemServico> buscarPorId(Long ordemServicoId);
+
+    Optional<OrdemServico> buscarPorSagaId(String sagaId);
 }

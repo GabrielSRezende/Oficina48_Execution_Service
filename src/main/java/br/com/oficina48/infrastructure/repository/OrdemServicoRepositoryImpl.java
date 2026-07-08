@@ -33,4 +33,10 @@ public class OrdemServicoRepositoryImpl implements OrdemServicoRepository {
         return repository.findByOrdemServicoId(ordemServicoId)
                 .map(OrdemServicoMapper::toModel);
     }
+
+    @Override
+    public Optional<OrdemServico> buscarPorSagaId(String sagaId) {
+        return repository.findBySagaId(sagaId)
+                .map(OrdemServicoMapper::toModel);
+    }
 }

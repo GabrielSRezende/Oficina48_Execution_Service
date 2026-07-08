@@ -14,7 +14,7 @@ public class ExecucaoSolicitadaConsumer {
         this.useCase = useCase;
     }
 
-    @SqsListener("execucao-solicitada")
+    @SqsListener("${queue.execucao-solicitada}${SUFIXO_LOCAL:}")
     public void receber(ExecucaoSolicitadaEvent evento) {
 
         System.out.println("Chegou aqui!");

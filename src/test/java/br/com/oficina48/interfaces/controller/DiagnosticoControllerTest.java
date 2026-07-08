@@ -5,6 +5,7 @@ import br.com.oficina48.application.dto.FinalizarDiagnosticoRequest;
 import br.com.oficina48.application.usecase.ComunicarFalhaUseCase;
 import br.com.oficina48.application.usecase.FinalizarDiagnosticoUseCase;
 import br.com.oficina48.domain.enums.MotivoErro;
+import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -18,18 +19,22 @@ class DiagnosticoControllerTest {
         FakeFalhaUseCase falhaUseCase = new FakeFalhaUseCase();
         DiagnosticoController controller = new DiagnosticoController(useCase, falhaUseCase);
 
+        String insumoId = ObjectId.get().toHexString();
+        String pecaId = ObjectId.get().toHexString();
+        String servicoId = ObjectId.get().toHexString();
+
         FinalizarDiagnosticoRequest request = new FinalizarDiagnosticoRequest(
-                List.of(new FinalizarDiagnosticoRequest.ItemFinalizacaoRequest(1L, "Insumo", new BigDecimal("10.00"))),
-                List.of(new FinalizarDiagnosticoRequest.ItemFinalizacaoRequest(2L, "Peca", new BigDecimal("20.00"))),
-                List.of(new FinalizarDiagnosticoRequest.ItemFinalizacaoRequest(3L, "Servico", new BigDecimal("30.00")))
+                List.of(new FinalizarDiagnosticoRequest.ItemFinalizacaoRequest(insumoId, "Insumo", new BigDecimal("10.00"))),
+                List.of(new FinalizarDiagnosticoRequest.ItemFinalizacaoRequest(pecaId, "Peca", new BigDecimal("20.00"))),
+                List.of(new FinalizarDiagnosticoRequest.ItemFinalizacaoRequest(servicoId, "Servico", new BigDecimal("30.00")))
         );
 
         controller.finalizar(99L, request);
 
         assert useCase.ordemServicoId == 99L;
-        assert useCase.insumos.equals(List.of(new br.com.oficina48.infrastructure.messaging.event.DiagnosticoItemEvent(1L, "Insumo", new BigDecimal("10.00"))));
-        assert useCase.pecas.equals(List.of(new br.com.oficina48.infrastructure.messaging.event.DiagnosticoItemEvent(2L, "Peca", new BigDecimal("20.00"))));
-        assert useCase.servicos.equals(List.of(new br.com.oficina48.infrastructure.messaging.event.DiagnosticoItemEvent(3L, "Servico", new BigDecimal("30.00"))));
+        assert useCase.insumos.equals(List.of(new br.com.oficina48.infrastructure.messaging.event.DiagnosticoItemEvent(insumoId, "Insumo", new BigDecimal("10.00"))));
+        assert useCase.pecas.equals(List.of(new br.com.oficina48.infrastructure.messaging.event.DiagnosticoItemEvent(pecaId, "Peca", new BigDecimal("20.00"))));
+        assert useCase.servicos.equals(List.of(new br.com.oficina48.infrastructure.messaging.event.DiagnosticoItemEvent(servicoId, "Servico", new BigDecimal("30.00"))));
     }
 
     @Test

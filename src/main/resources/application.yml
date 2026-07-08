@@ -10,3 +10,10 @@ spring:
 
 server:
   port: 8080
+
+queue:
+  diagnostico-solicitado: "diagnostico-solicitado"
+  execucao-solicitada: "execucao-solicitada"
+  diagnostico-finalizado: "diagnostico-finalizado"
+  execucao-finalizada: "execucao-finalizada"
+  falha-execution-service: "falha-execution-service"

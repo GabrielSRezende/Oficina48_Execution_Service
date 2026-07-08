@@ -6,7 +6,9 @@ import br.com.oficina48.domain.repository.OrdemServicoRepository;
 import br.com.oficina48.infrastructure.messaging.event.DiagnosticoSolicitadoEvent;
 import br.com.oficina48.infrastructure.messaging.event.DiagnosticoFinalizadoEvent;
 import br.com.oficina48.infrastructure.messaging.event.DiagnosticoItemEvent;
+import br.com.oficina48.infrastructure.properties.QueueProperties;
 import br.com.oficina48.infrastructure.messaging.producer.SqsProducer;
+import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -30,9 +32,9 @@ class FinalizarDiagnosticoUseCaseTest {
 
         FinalizarDiagnosticoUseCase useCase = new FinalizarDiagnosticoUseCase(repository, producer);
 
-        List<DiagnosticoItemEvent> insumos = List.of(new DiagnosticoItemEvent(1L, "Insumo", new BigDecimal("10.00")));
-        List<DiagnosticoItemEvent> pecas = List.of(new DiagnosticoItemEvent(2L, "Peca", new BigDecimal("20.00")));
-        List<DiagnosticoItemEvent> servicos = List.of(new DiagnosticoItemEvent(3L, "Servico", new BigDecimal("30.00")));
+        List<DiagnosticoItemEvent> insumos = List.of(new DiagnosticoItemEvent(ObjectId.get().toHexString(), "Insumo", new BigDecimal("10.00")));
+        List<DiagnosticoItemEvent> pecas = List.of(new DiagnosticoItemEvent(ObjectId.get().toHexString(), "Peca", new BigDecimal("20.00")));
+        List<DiagnosticoItemEvent> servicos = List.of(new DiagnosticoItemEvent(ObjectId.get().toHexString(), "Servico", new BigDecimal("30.00")));
 
         useCase.executar(10L, insumos, pecas, servicos);
 
@@ -59,6 +61,11 @@ class FinalizarDiagnosticoUseCaseTest {
         }
 
         @Override
+        public java.util.Optional<OrdemServico> buscarPorSagaId(String sagaId) {
+            return java.util.Optional.ofNullable(ordemServico);
+        }
+
+        @Override
         public OrdemServico salvar(OrdemServico ordemServico) {
             this.ultimaOS = ordemServico;
             this.salvarCalls++;
@@ -70,7 +77,7 @@ class FinalizarDiagnosticoUseCaseTest {
         private DiagnosticoFinalizadoEvent evento;
 
         private FakeProducer() {
-            super(null, null);
+            super(null, null, new QueueProperties(null, null, null, null, null));
         }
 
         @Override

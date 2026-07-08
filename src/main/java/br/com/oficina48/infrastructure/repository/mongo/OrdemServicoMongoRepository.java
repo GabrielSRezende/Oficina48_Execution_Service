@@ -9,4 +9,6 @@ public interface OrdemServicoMongoRepository
         extends MongoRepository<OrdemServicoEntity, Long> {
 
     Optional<OrdemServicoEntity> findByOrdemServicoId(Long ordemServicoId);
+
+    Optional<OrdemServicoEntity> findBySagaId(String sagaId);
 }
