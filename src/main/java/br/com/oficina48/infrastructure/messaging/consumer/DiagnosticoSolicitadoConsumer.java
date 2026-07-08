@@ -5,9 +5,11 @@ import br.com.oficina48.domain.model.*;
 import br.com.oficina48.infrastructure.messaging.event.DiagnosticoSolicitadoEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.awspring.cloud.sqs.annotation.SqsListener;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 public class DiagnosticoSolicitadoConsumer {
 
@@ -19,8 +21,9 @@ public class DiagnosticoSolicitadoConsumer {
         this.objectMapper = objectMapper;
     }
 
-    @SqsListener("${queue.diagnostico-solicitado}${SUFIXO_LOCAL:}")
+    @SqsListener("${queue.diagnostico-solicitado:diagnostico-solicitado}")
     public void receber(Message<String> message) {
+        log.info("\nMensagem recebida em: diagnostico-solicitado. Mensagem: \n{}", message);
         try {
             DiagnosticoSolicitadoEvent evento = objectMapper.readValue(
                     message.getPayload(),
