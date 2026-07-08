@@ -5,7 +5,7 @@ import br.com.oficina48.domain.model.Peca;
 import java.math.BigDecimal;
 
 public record PecaResponse (
-    Long id,
+    String id,
     String nome,
     String codigoFabricante,
     BigDecimal preco,
@@ -17,7 +17,7 @@ public record PecaResponse (
     }
 
     @Override
-    public Long id() {
+    public String id() {
         return id;
     }
 

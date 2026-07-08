@@ -8,5 +8,7 @@ public interface DiagnosticoSagaRepository extends MongoRepository<DiagnosticoSa
 
     Optional<DiagnosticoSaga> findByOrdemServicoId(Long ordemServicoId);
 
+    Optional<DiagnosticoSaga> findBySagaId(String sagaId);
+
     List<DiagnosticoSaga> findTop50ByStatusOrderByUpdatedAtAsc(DiagnosticoSagaStatus status);
 }

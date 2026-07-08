@@ -5,14 +5,14 @@ import java.util.Optional;
 
 public class Servico {
 
-    private Long id;
+    private String id;
     private String nome;
     private String descricao;
     private BigDecimal precoBase;
 
     public Servico() {}
 
-    public Servico(Long id, String nome, String descricao, BigDecimal precoBase) {
+    public Servico(String id, String nome, String descricao, BigDecimal precoBase) {
         this.id = id;
         this.nome = nome;
         this.descricao = descricao;
@@ -25,7 +25,7 @@ public class Servico {
         this.precoBase = precoBase;
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 

@@ -3,7 +3,6 @@ package br.com.oficina48.infrastructure.messaging.event;
 import java.time.Instant;
 
 public record DiagnosticoFalhouEvent(
-        String eventVersion,
         String sagaId,
         Long ordemServicoId,
         String status,

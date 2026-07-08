@@ -10,14 +10,14 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public class InsumoEntity {
 
     @Id
-    private Long id;
+    private String id;
     private String nome;
     private String unidade;
     private BigDecimal precoUnitario;
     private BigDecimal quantidadeEstoque;
     private LocalDateTime deletedAt;
 
-    protected InsumoEntity(Long id, String nome, String unidade, BigDecimal precoUnitario, BigDecimal quantidadeEstoque) {
+    protected InsumoEntity(String id, String nome, String unidade, BigDecimal precoUnitario, BigDecimal quantidadeEstoque) {
         this.id = id;
         this.nome = nome;
         this.unidade = unidade;
@@ -36,7 +36,7 @@ public class InsumoEntity {
 
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
@@ -60,7 +60,7 @@ public class InsumoEntity {
         return deletedAt;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 

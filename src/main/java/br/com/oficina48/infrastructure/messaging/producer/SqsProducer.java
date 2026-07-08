@@ -1,7 +1,7 @@
 package br.com.oficina48.infrastructure.messaging.producer;
 
-import br.com.oficina48.infrastructure.messaging.event.DiagnosticoFinalizadoEvent;
-import br.com.oficina48.infrastructure.messaging.event.ExecucaoFinalizadaEvent;
+import br.com.oficina48.infrastructure.messaging.event.*;
+import br.com.oficina48.infrastructure.properties.QueueProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
@@ -14,10 +14,12 @@ public class SqsProducer {
 
     private final SqsTemplate sqsTemplate;
     private final ObjectMapper objectMapper;
+    private final QueueProperties queueProperties;
 
-    public SqsProducer(SqsTemplate sqsTemplate, ObjectMapper objectMapper) {
+    public SqsProducer(SqsTemplate sqsTemplate, ObjectMapper objectMapper, QueueProperties queueProperties) {
         this.sqsTemplate = sqsTemplate;
         this.objectMapper = objectMapper;
+        this.queueProperties = queueProperties;
     }
 
     public void enviarDiagnosticoFinalizado(DiagnosticoFinalizadoEvent evento) {
@@ -26,7 +28,7 @@ public class SqsProducer {
             String json = objectMapper.writeValueAsString(evento);
 
             sqsTemplate.send(to -> to
-                    .queue("diagnostico-finalizado")
+                    .queue(queueProperties.diagnosticoFinalizado())
                     .payload(json)
             );
 
@@ -42,7 +44,7 @@ public class SqsProducer {
             String json = objectMapper.writeValueAsString(evento);
 
             sqsTemplate.send(to -> to
-                    .queue("execucao-finalizada")
+                    .queue(queueProperties.execucaoFinalizada())
                     .payload(json)
             );
 
@@ -51,4 +53,19 @@ public class SqsProducer {
             throw new RuntimeException(e);
         }
     }
-}
+
+    public void comunicarFalha(ComunicarFalhaEvent evento) {
+
+        try {
+            String json = objectMapper.writeValueAsString(evento);
+
+            sqsTemplate.send(to -> to
+                    .queue(queueProperties.falhaExecutionService())
+                    .payload(json)
+            );
+
+        } catch (JsonProcessingException e) {
+            log.error("Erro ao serializar ComunicarFalhaEvent", e);
+            throw new RuntimeException(e);
+        }
+    }}

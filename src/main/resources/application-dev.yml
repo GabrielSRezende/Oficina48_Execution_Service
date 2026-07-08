@@ -14,5 +14,9 @@ spring:
       uri: mongodb://localhost:27017/oficina48
       database: oficina48
 
+
+server:
+  port: 8082
+
   main:
     allow-bean-definition-overriding: true

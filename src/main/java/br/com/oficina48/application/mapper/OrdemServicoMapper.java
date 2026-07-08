@@ -14,26 +14,23 @@ public class OrdemServicoMapper {
 
         entity.setOrdemServicoId(model.getOrdemServicoId());
         entity.setStatus(model.getStatus());
-        entity.setDataInicio(model.getDataInicio());
+        entity.setOccurredAt(model.getOccurredAt());
+        entity.setSagaId(model.getSagaId());
+        entity.setMotivoErro(model.getMotivoErro());
 
         return entity;
     }
 
     public static OrdemServico toModel(OrdemServicoEntity entity) {
-
-        OrdemServico model = new OrdemServico();
-
-        model.setOrdemServicoId(entity.getOrdemServicoId());
-
+        final var os = new OrdemServico(entity);
         switch (entity.getStatus()) {
-            case EM_DIAGNOSTICO -> model.iniciarDiagnostico();
-            case EM_EXECUCAO -> model.iniciarExecucao();
+            case EM_DIAGNOSTICO -> os.iniciarDiagnostico();
+            case EM_EXECUCAO -> os.iniciarExecucao();
             case FINALIZADA -> {
-                model.iniciarDiagnostico();
-                model.finalizar();
+                os.iniciarDiagnostico();
+                os.finalizarDiagnostico();
             }
         }
-
-        return model;
+        return os;
     }
 }

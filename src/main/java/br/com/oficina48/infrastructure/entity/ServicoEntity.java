@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 public class ServicoEntity {
 
     @Id
-    private Long id;
+    private String id;
 
     private String nome;
 
@@ -20,7 +20,7 @@ public class ServicoEntity {
 
     private LocalDateTime deletedAt;
 
-    public ServicoEntity(Long id, String nome, String descricao, BigDecimal precoBase) {
+    public ServicoEntity(String id, String nome, String descricao, BigDecimal precoBase) {
         this.id = id;
         this.nome = nome;
         this.descricao = descricao;
@@ -36,7 +36,7 @@ public class ServicoEntity {
     public ServicoEntity() {
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
@@ -56,7 +56,7 @@ public class ServicoEntity {
         return deletedAt;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 

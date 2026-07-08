@@ -6,9 +6,10 @@ import java.time.LocalDateTime;
 
 public record DiagnosticoSolicitadoEvent(
         String sagaId,
-        String eventId,
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSSSS", shape = JsonFormat.Shape.STRING)
         LocalDateTime occurredAt,
-        Long ordemServicoId
+        Long ordemServicoId,
+        Long veiculoId
+
 ) {
 }
