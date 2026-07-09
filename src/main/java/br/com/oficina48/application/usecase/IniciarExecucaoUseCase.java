@@ -40,7 +40,7 @@ public class IniciarExecucaoUseCase {
     @Transactional
     public void executar(ExecucaoSolicitadaEvent evento) {
         if (repository.buscarPorSagaId(evento.sagaId()).isEmpty()) {
-            comunicarFalha(evento.ordemServicoId(), evento.sagaId());
+            comunicarFalha(evento.ordemServicoId(), evento.sagaId(), MotivoErro.SAGA_INVALIDA_OU_OBSOLETA);
             return;
         }
 
@@ -48,12 +48,12 @@ public class IniciarExecucaoUseCase {
                 .orElse(null);
 
         if (ordemServico == null) {
-            comunicarFalha(evento.ordemServicoId(), evento.sagaId());
+            comunicarFalha(evento.ordemServicoId(), evento.sagaId(), MotivoErro.ORDEM_SERVICO_NAO_ENCONTRADA);
             return;
         }
 
         if (ordemServico.getSagaId() == null || !ordemServico.getSagaId().equals(evento.sagaId())) {
-            comunicarFalha(evento.ordemServicoId(), evento.sagaId());
+            comunicarFalha(evento.ordemServicoId(), evento.sagaId(), MotivoErro.SAGA_INVALIDA_OU_OBSOLETA);
             return;
         }
 
@@ -62,7 +62,7 @@ public class IniciarExecucaoUseCase {
         repository.salvar(ordemServico);
     }
 
-    private void comunicarFalha(Long ordemServicoId, String sagaId) {
+    private void comunicarFalha(Long ordemServicoId, String sagaId, MotivoErro motivoErro) {
         if (producer == null) {
             return;
         }
@@ -71,7 +71,7 @@ public class IniciarExecucaoUseCase {
                 new ComunicarFalhaEvent(
                         ordemServicoId,
                         sagaId,
-                        MotivoErro.SAGA_INVALIDA_OU_OBSOLETA
+                        motivoErro
                 )
         );
     }

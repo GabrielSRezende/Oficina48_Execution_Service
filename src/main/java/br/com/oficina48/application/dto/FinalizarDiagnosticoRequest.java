@@ -11,7 +11,8 @@ public record FinalizarDiagnosticoRequest(
     public record ItemFinalizacaoRequest(
             String id,
             String nome,
-            BigDecimal preco
+            BigDecimal preco,
+            Integer quantidade
     ) {
     }
 }
