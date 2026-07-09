@@ -21,6 +21,8 @@ public class IniciarDiagnosticoUseCase {
 
         log.info("ordem-execucao");
 
+        log.info("Saga Id {}", evento.sagaId());
+
         OrdemServico ordemServico = new OrdemServico(evento);
 
         ordemServico.iniciarDiagnostico();
