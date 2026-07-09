@@ -54,7 +54,7 @@ public class DiagnosticoController {
         }
 
         return items.stream()
-                .map(item -> new DiagnosticoItemEvent(item.id(), item.nome(), item.preco()))
+                .map(item -> new DiagnosticoItemEvent(item.id(), item.nome(), item.preco(), item.quantidade()))
                 .toList();
     }
 }
