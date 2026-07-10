@@ -32,9 +32,9 @@ class FinalizarDiagnosticoUseCaseTest {
 
         FinalizarDiagnosticoUseCase useCase = new FinalizarDiagnosticoUseCase(repository, producer);
 
-        List<DiagnosticoItemEvent> insumos = List.of(new DiagnosticoItemEvent(ObjectId.get().toHexString(), "Insumo", new BigDecimal("10.00")));
-        List<DiagnosticoItemEvent> pecas = List.of(new DiagnosticoItemEvent(ObjectId.get().toHexString(), "Peca", new BigDecimal("20.00")));
-        List<DiagnosticoItemEvent> servicos = List.of(new DiagnosticoItemEvent(ObjectId.get().toHexString(), "Servico", new BigDecimal("30.00")));
+        List<DiagnosticoItemEvent> insumos = List.of(new DiagnosticoItemEvent(ObjectId.get().toHexString(), "Insumo", new BigDecimal("10.00"), 1));
+        List<DiagnosticoItemEvent> pecas = List.of(new DiagnosticoItemEvent(ObjectId.get().toHexString(), "Peca", new BigDecimal("20.00"), 1));
+        List<DiagnosticoItemEvent> servicos = List.of(new DiagnosticoItemEvent(ObjectId.get().toHexString(), "Servico", new BigDecimal("30.00"), 1));
 
         useCase.executar(10L, insumos, pecas, servicos);
 
