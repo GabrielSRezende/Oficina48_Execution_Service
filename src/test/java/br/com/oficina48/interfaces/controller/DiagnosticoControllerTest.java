@@ -24,17 +24,17 @@ class DiagnosticoControllerTest {
         String servicoId = ObjectId.get().toHexString();
 
         FinalizarDiagnosticoRequest request = new FinalizarDiagnosticoRequest(
-                List.of(new FinalizarDiagnosticoRequest.ItemFinalizacaoRequest(insumoId, "Insumo", new BigDecimal("10.00"))),
-                List.of(new FinalizarDiagnosticoRequest.ItemFinalizacaoRequest(pecaId, "Peca", new BigDecimal("20.00"))),
-                List.of(new FinalizarDiagnosticoRequest.ItemFinalizacaoRequest(servicoId, "Servico", new BigDecimal("30.00")))
+                List.of(new FinalizarDiagnosticoRequest.ItemFinalizacaoRequest(insumoId, "Insumo", new BigDecimal("10.00"), 1)),
+                List.of(new FinalizarDiagnosticoRequest.ItemFinalizacaoRequest(pecaId, "Peca", new BigDecimal("20.00"), 1)),
+                List.of(new FinalizarDiagnosticoRequest.ItemFinalizacaoRequest(servicoId, "Servico", new BigDecimal("30.00"), 1))
         );
 
         controller.finalizar(99L, request);
 
         assert useCase.ordemServicoId == 99L;
-        assert useCase.insumos.equals(List.of(new br.com.oficina48.infrastructure.messaging.event.DiagnosticoItemEvent(insumoId, "Insumo", new BigDecimal("10.00"))));
-        assert useCase.pecas.equals(List.of(new br.com.oficina48.infrastructure.messaging.event.DiagnosticoItemEvent(pecaId, "Peca", new BigDecimal("20.00"))));
-        assert useCase.servicos.equals(List.of(new br.com.oficina48.infrastructure.messaging.event.DiagnosticoItemEvent(servicoId, "Servico", new BigDecimal("30.00"))));
+        assert useCase.insumos.equals(List.of(new br.com.oficina48.infrastructure.messaging.event.DiagnosticoItemEvent(insumoId, "Insumo", new BigDecimal("10.00"), 1)));
+        assert useCase.pecas.equals(List.of(new br.com.oficina48.infrastructure.messaging.event.DiagnosticoItemEvent(pecaId, "Peca", new BigDecimal("20.00"), 1)));
+        assert useCase.servicos.equals(List.of(new br.com.oficina48.infrastructure.messaging.event.DiagnosticoItemEvent(servicoId, "Servico", new BigDecimal("30.00"), 1)));
     }
 
     @Test
