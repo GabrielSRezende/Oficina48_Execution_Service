@@ -16,7 +16,7 @@ public class OrcamentoReprovadoConsumer {
         this.useCase = useCase;
     }
 
-    @SqsListener("${queue.orcamento-reprovado-execution:orcamento-reprovado-execution}${SUFIXO_LOCAL:}")
+    @SqsListener("${queue.orcamento-reprovado-execution:orcamento-reprovado-execution}")
     public void receber(OrcamentoReprovadoEvent evento) {
         log.info("\nMensagem recebida em: orcamento-reprovado-execution. Mensagem: \n{}", evento);
         useCase.executar(evento);
