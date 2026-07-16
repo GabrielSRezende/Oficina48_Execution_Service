@@ -1,7 +1,6 @@
 package br.com.oficina48.bdd.steps;
 
 import br.com.oficina48.application.dto.ServicoRequest;
-import br.com.oficina48.application.dto.ServicoResponse;
 import io.cucumber.java.pt.Dado;
 import io.cucumber.java.pt.Então;
 import io.cucumber.java.pt.Quando;
@@ -14,7 +13,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

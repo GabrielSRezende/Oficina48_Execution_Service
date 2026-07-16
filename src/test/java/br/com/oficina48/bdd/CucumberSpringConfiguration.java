@@ -2,11 +2,12 @@ package br.com.oficina48.bdd;
 
 import io.cucumber.spring.CucumberContextConfiguration;
 import jakarta.annotation.PostConstruct;
-import org.mockito.Mockito;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.any;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import io.awspring.cloud.sqs.operations.SqsTemplate; // IMPORTANTE: Adicione o import do SqsTemplate
+import io.awspring.cloud.sqs.operations.SqsTemplate;
 import software.amazon.awssdk.services.sqs.SqsAsyncClient;
 import software.amazon.awssdk.services.sqs.model.GetQueueUrlRequest;
 import software.amazon.awssdk.services.sqs.model.GetQueueUrlResponse;
@@ -30,7 +31,7 @@ public class CucumberSpringConfiguration {
                 .queueUrl("https://sqs.us-east-1.amazonaws.com/123456789012/diagnostico-solicitado")
                 .build();
 
-        Mockito.when(sqsAsyncClient.getQueueUrl(Mockito.any(GetQueueUrlRequest.class)))
+        when(sqsAsyncClient.getQueueUrl(any(GetQueueUrlRequest.class)))
                 .thenReturn(CompletableFuture.completedFuture(mockResponse));
     }
 }
