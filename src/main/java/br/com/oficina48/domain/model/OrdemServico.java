@@ -58,6 +58,7 @@ public class OrdemServico {
 
     public void iniciarDiagnostico() {
         this.status = StatusOrdemServico.EM_DIAGNOSTICO;
+        this.occurredAt = LocalDateTime.now();
     }
 
     public void iniciarExecucao() {
@@ -72,6 +73,11 @@ public class OrdemServico {
 
     public void adicionarErro(MotivoErro motivoErro) {
         this.motivoErro = motivoErro;
+        this.occurredAt = LocalDateTime.now();
+    }
+
+    public void cancelarOrdemServico() {
+        this.status = StatusOrdemServico.CANCELADA;
         this.occurredAt = LocalDateTime.now();
     }
 }

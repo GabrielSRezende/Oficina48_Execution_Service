@@ -1,9 +1,8 @@
 package br.com.oficina48.infrastructure.messaging.producer;
 
+import br.com.oficina48.infrastructure.messaging.EventMapper;
 import br.com.oficina48.infrastructure.messaging.event.*;
 import br.com.oficina48.infrastructure.properties.QueueProperties;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -13,59 +12,35 @@ import org.springframework.stereotype.Service;
 public class SqsProducer {
 
     private final SqsTemplate sqsTemplate;
-    private final ObjectMapper objectMapper;
     private final QueueProperties queueProperties;
+    private final EventMapper eventMapper;
 
-    public SqsProducer(SqsTemplate sqsTemplate, ObjectMapper objectMapper, QueueProperties queueProperties) {
+    public SqsProducer(SqsTemplate sqsTemplate,
+                       QueueProperties queueProperties, EventMapper eventMapper) {
         this.sqsTemplate = sqsTemplate;
-        this.objectMapper = objectMapper;
         this.queueProperties = queueProperties;
+        this.eventMapper = eventMapper;
     }
 
     public void enviarDiagnosticoFinalizado(DiagnosticoFinalizadoEvent evento) {
-
-        try {
-            String json = objectMapper.writeValueAsString(evento);
-
-            sqsTemplate.send(to -> to
-                    .queue(queueProperties.diagnosticoFinalizado())
-                    .payload(json)
-            );
-
-        } catch (JsonProcessingException e) {
-            log.error("Erro ao serializar DiagnosticoFinalizadoEvent", e);
-            throw new RuntimeException(e);
-        }
+        String json = eventMapper.toJson(evento);
+        this.send(queueProperties.diagnosticoFinalizado(), json);
     }
 
     public void enviarExecucaoFinalizada(ExecucaoFinalizadaEvent evento) {
-
-        try {
-            String json = objectMapper.writeValueAsString(evento);
-
-            sqsTemplate.send(to -> to
-                    .queue(queueProperties.execucaoFinalizada())
-                    .payload(json)
-            );
-
-        } catch (JsonProcessingException e) {
-            log.error("Erro ao serializar ExecucaoFinalizadaEvent", e);
-            throw new RuntimeException(e);
-        }
+        String json = eventMapper.toJson(evento);
+        this.send(queueProperties.execucaoFinalizada(), json);
     }
 
     public void comunicarFalha(ComunicarFalhaEvent evento) {
+        String json = eventMapper.toJson(evento);
+        this.send(queueProperties.falhaExecutionService(), json);
+    }
 
-        try {
-            String json = objectMapper.writeValueAsString(evento);
+    private void send(String queue, String payload) {
+        this.sqsTemplate.send(to -> to
+                .queue(queue)
+                .payload(payload));
+    }
 
-            sqsTemplate.send(to -> to
-                    .queue(queueProperties.falhaExecutionService())
-                    .payload(json)
-            );
-
-        } catch (JsonProcessingException e) {
-            log.error("Erro ao serializar ComunicarFalhaEvent", e);
-            throw new RuntimeException(e);
-        }
-    }}
+}

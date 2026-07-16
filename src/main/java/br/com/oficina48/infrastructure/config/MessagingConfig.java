@@ -1,5 +1,6 @@
 package br.com.oficina48.infrastructure.config;
 
+import br.com.oficina48.infrastructure.messaging.EventMapper;
 import br.com.oficina48.infrastructure.messaging.producer.SqsProducer;
 import br.com.oficina48.infrastructure.properties.QueueProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -19,9 +20,9 @@ public class MessagingConfig {
     )
     public SqsProducer sqsProducer(
             SqsTemplate sqsTemplate,
-            ObjectMapper objectMapper,
-            QueueProperties queueProperties) {
+            QueueProperties queueProperties,
+            EventMapper eventMapper) {
 
-        return new SqsProducer(sqsTemplate, objectMapper, queueProperties);
+        return new SqsProducer(sqsTemplate, queueProperties, eventMapper);
     }
 }
