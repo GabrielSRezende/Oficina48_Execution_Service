@@ -4,7 +4,7 @@ import br.com.oficina48.domain.repository.OrdemServicoRepository;
 import br.com.oficina48.infrastructure.exception.EntityNotFoundException;
 import br.com.oficina48.infrastructure.messaging.event.DiagnosticoFinalizadoEvent;
 import br.com.oficina48.infrastructure.messaging.event.DiagnosticoItemEvent;
-import br.com.oficina48.infrastructure.messaging.producer.SqsProducer;
+import br.com.oficina48.infrastructure.SqsProducer;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;

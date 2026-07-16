@@ -5,7 +5,7 @@ import br.com.oficina48.domain.model.OrdemServico;
 import br.com.oficina48.domain.repository.OrdemServicoRepository;
 import br.com.oficina48.infrastructure.messaging.event.ComunicarFalhaEvent;
 import br.com.oficina48.infrastructure.messaging.event.ExecucaoSolicitadaEvent;
-import br.com.oficina48.infrastructure.messaging.producer.SqsProducer;
+import br.com.oficina48.infrastructure.SqsProducer;
 import org.springframework.transaction.annotation.Transactional;
 
 public class IniciarExecucaoUseCase {

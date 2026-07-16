@@ -1,7 +1,7 @@
 package br.com.oficina48.application.usecase;
 
 import br.com.oficina48.infrastructure.messaging.event.ExecucaoFinalizadaEvent;
-import br.com.oficina48.infrastructure.messaging.producer.SqsProducer;
+import br.com.oficina48.infrastructure.SqsProducer;
 
 public class FinalizarExecucaoUseCase {
 
