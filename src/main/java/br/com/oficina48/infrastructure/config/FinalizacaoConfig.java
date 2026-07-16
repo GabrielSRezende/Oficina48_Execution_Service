@@ -3,7 +3,7 @@ package br.com.oficina48.infrastructure.config;
 import br.com.oficina48.application.usecase.FinalizarDiagnosticoUseCase;
 import br.com.oficina48.application.usecase.FinalizarExecucaoUseCase;
 import br.com.oficina48.domain.repository.OrdemServicoRepository;
-import br.com.oficina48.infrastructure.messaging.producer.SqsProducer;
+import br.com.oficina48.infrastructure.SqsProducer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

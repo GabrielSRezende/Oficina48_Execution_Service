@@ -1,4 +1,4 @@
-package br.com.oficina48.infrastructure.messaging.producer;
+package br.com.oficina48.infrastructure;
 
 import br.com.oficina48.infrastructure.messaging.EventMapper;
 import br.com.oficina48.infrastructure.messaging.event.*;
