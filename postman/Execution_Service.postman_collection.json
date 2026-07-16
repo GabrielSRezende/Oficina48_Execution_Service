@@ -1,0 +1,596 @@
+{
+  "info": {
+    "name": "Oficina48 Execution Service",
+    "description": "Collection dos endpoints do microsserviço Execution Service (Oficina48 - Pós-Tech Fase 04). Cobre o catálogo de Insumos, Peças e Serviços, além dos fluxos de Diagnóstico e Execução de Ordem de Serviço.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8082/api", "type": "string" },
+    { "key": "insumoId", "value": "", "type": "string" },
+    { "key": "pecaId", "value": "", "type": "string" },
+    { "key": "servicoId", "value": "", "type": "string" },
+    { "key": "ordemServicoIdTeste", "value": "12345", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Insumos",
+      "item": [
+        {
+          "name": "Criar Insumo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set(\"insumoId\", response.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Fluido de Freio DOT4\",\n  \"unidade\": \"Litro\",\n  \"precoUnitario\": 45.00,\n  \"quantidadeEstoque\": 15.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/insumos",
+              "host": ["{{baseUrl}}"],
+              "path": ["insumos"]
+            },
+            "description": "Cadastra um novo insumo no catálogo. Ao ser executado com sucesso, guarda o `id` retornado na variável de collection `insumoId`, usada pelos demais requests desta pasta."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Insumos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/insumos",
+              "host": ["{{baseUrl}}"],
+              "path": ["insumos"]
+            },
+            "description": "Lista todos os insumos cadastrados."
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Insumo por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/insumos/{{insumoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["insumos", "{{insumoId}}"]
+            },
+            "description": "Busca um insumo pelo ID. Depende da variável `insumoId`, preenchida pelo request \"Criar Insumo\"."
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar Insumo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Fluido de Freio DOT4\",\n  \"unidade\": \"Litro\",\n  \"precoUnitario\": 48.00,\n  \"quantidadeEstoque\": 12.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/insumos/{{insumoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["insumos", "{{insumoId}}"]
+            },
+            "description": "Atualiza os dados de um insumo existente."
+          },
+          "response": []
+        },
+        {
+          "name": "Remover Insumo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/insumos/{{insumoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["insumos", "{{insumoId}}"]
+            },
+            "description": "Remove o insumo criado nesta execução."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Peças",
+      "item": [
+        {
+          "name": "Criar Peça",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set(\"pecaId\", response.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Pastilha de Freio Dianteira\",\n  \"codigoFabricante\": \"PF-4521\",\n  \"preco\": 120.00,\n  \"quantidadeEstoque\": 30\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pecas",
+              "host": ["{{baseUrl}}"],
+              "path": ["pecas"]
+            },
+            "description": "Cadastra uma nova peça no catálogo. Guarda o `id` retornado na variável `pecaId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Peças",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pecas",
+              "host": ["{{baseUrl}}"],
+              "path": ["pecas"]
+            },
+            "description": "Lista todas as peças cadastradas."
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Peça por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pecas/{{pecaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["pecas", "{{pecaId}}"]
+            },
+            "description": "Busca uma peça pelo ID. Depende da variável `pecaId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar Peça",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Pastilha de Freio Dianteira\",\n  \"codigoFabricante\": \"PF-4521\",\n  \"preco\": 125.00,\n  \"quantidadeEstoque\": 28\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pecas/{{pecaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["pecas", "{{pecaId}}"]
+            },
+            "description": "Atualiza os dados de uma peça existente."
+          },
+          "response": []
+        },
+        {
+          "name": "Remover Peça",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pecas/{{pecaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["pecas", "{{pecaId}}"]
+            },
+            "description": "Remove a peça criada nesta execução."
+          },
+          "response": []
+        },
+        {
+          "name": "[Negativo] Criar Peça sem Nome",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 400 - validação\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": null,\n  \"codigoFabricante\": \"PF-9999\",\n  \"preco\": 50.00,\n  \"quantidadeEstoque\": 10\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pecas",
+              "host": ["{{baseUrl}}"],
+              "path": ["pecas"]
+            },
+            "description": "Caso de teste negativo: cadastro de peça sem nome deve ser rejeitado com 400 (validação `@NotBlank`)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Serviços",
+      "item": [
+        {
+          "name": "Criar Serviço",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set(\"servicoId\", response.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Troca de Pastilhas\",\n  \"descricao\": \"Substituição das pastilhas de freio dianteiras\",\n  \"precoBase\": 80.00\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/servicos/criar",
+              "host": ["{{baseUrl}}"],
+              "path": ["servicos", "criar"]
+            },
+            "description": "Cadastra um novo serviço no catálogo. Atenção: a rota de criação é `/servicos/criar`, diferente do padrão usado por Insumos e Peças. Guarda o `id` retornado na variável `servicoId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Serviços",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/servicos",
+              "host": ["{{baseUrl}}"],
+              "path": ["servicos"]
+            },
+            "description": "Lista todos os serviços cadastrados."
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar Serviço",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Troca de Pastilhas\",\n  \"descricao\": \"Substituição das pastilhas de freio dianteiras e traseiras\",\n  \"precoBase\": 95.00\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/servicos/{{servicoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["servicos", "{{servicoId}}"]
+            },
+            "description": "Atualiza os dados de um serviço existente."
+          },
+          "response": []
+        },
+        {
+          "name": "Remover Serviço",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/servicos/{{servicoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["servicos", "{{servicoId}}"]
+            },
+            "description": "Remove o serviço criado nesta execução."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Diagnóstico",
+      "item": [
+        {
+          "name": "Finalizar Diagnóstico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"insumos\": [\n    { \"id\": \"1\", \"nome\": \"Fluido de Freio DOT4\", \"preco\": 45.00, \"quantidade\": 2 }\n  ],\n  \"pecas\": [\n    { \"id\": \"2\", \"nome\": \"Pastilha de Freio Dianteira\", \"preco\": 120.00, \"quantidade\": 1 }\n  ],\n  \"servicos\": [\n    { \"id\": \"3\", \"nome\": \"Troca de Pastilhas\", \"preco\": 80.00, \"quantidade\": 1 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/diagnosticos/{{ordemServicoIdTeste}}/finalizar",
+              "host": ["{{baseUrl}}"],
+              "path": ["diagnosticos", "{{ordemServicoIdTeste}}", "finalizar"]
+            },
+            "description": "Finaliza o diagnóstico de uma Ordem de Serviço, informando os insumos, peças e serviços identificados. Requer que a OS `{{ordemServicoIdTeste}}` já esteja em diagnóstico (ver evento `diagnostico-solicitado` no guia de testes locais)."
+          },
+          "response": []
+        },
+        {
+          "name": "Comunicar Falha no Diagnóstico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivoErro\": \"EQUIPAMENTO_DIAGNOSTICO_OFFLINE\",\n  \"descricaoAdicional\": \"Scanner não respondeu após 3 tentativas\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/diagnosticos/{{ordemServicoIdTeste}}/comunicar-falha",
+              "host": ["{{baseUrl}}"],
+              "path": ["diagnosticos", "{{ordemServicoIdTeste}}", "comunicar-falha"]
+            },
+            "description": "Comunica uma falha ocorrida durante o diagnóstico.\n\nValores válidos para `motivoErro`:\n- ORDEM_SERVICO_NAO_ENCONTRADA\n- SAGA_INVALIDA_OU_OBSOLETA\n- EQUIPAMENTO_DIAGNOSTICO_OFFLINE\n- EXECUCAO_FALHOU_CONEXAO_REDE\n- STATUS_INVALIDO_PARA_OPERACAO\n- DIAGNOSTICO_REJEITADO_PELO_CLIENTE\n- INSUMOS_INSUFICIENTES"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Execução",
+      "item": [
+        {
+          "name": "Finalizar Execução",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code é 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/execucoes/{{ordemServicoIdTeste}}/finalizar",
+              "host": ["{{baseUrl}}"],
+              "path": ["execucoes", "{{ordemServicoIdTeste}}", "finalizar"]
+            },
+            "description": "Finaliza a execução de uma Ordem de Serviço. Requer que a OS `{{ordemServicoIdTeste}}` já esteja em execução (ver evento `execucao-solicitada` no guia de testes locais). Não possui body."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
