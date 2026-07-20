@@ -1,9 +1,8 @@
 package br.com.oficina48.infrastructure.config;
 
 import br.com.oficina48.infrastructure.messaging.EventMapper;
-import br.com.oficina48.infrastructure.messaging.producer.SqsProducer;
+import br.com.oficina48.infrastructure.SqsProducer;
 import br.com.oficina48.infrastructure.properties.QueueProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
