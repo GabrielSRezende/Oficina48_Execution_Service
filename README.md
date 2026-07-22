@@ -310,6 +310,30 @@ O projeto conta com testes unitários (JUnit 5) e testes de aceitação em BDD (
 
 Os cenários Gherkin ficam em `src/test/resources/features` e utilizam o perfil `test` (banco H2 em memória, filas SQS desabilitadas).
 
+## 📊 Qualidade de Código e SonarQube
+
+A análise estática de código e os relatórios de cobertura de testes são gerenciados pelo **SonarQube**. O projeto atende a todos os critérios de qualidade estabelecidos pelo **Quality Gate**.
+
+### Métricas Principais
+
+| Métrica | Resultado | Status / Nota |
+| :--- | :---: | :---: |
+| **Quality Gate** | **Passed** | 🟢 Aprovado |
+| **Cobertura de Testes (Coverage)** | **93.7%** | 🟢 |
+| **Duplicações de Código** | **0.0%** | 🟢 |
+| **Segurança (Security Issues)** | **0** | 🟢 Nota A |
+| **Confiabilidade (Reliability Issues)** | **0** | 🟢 Nota A |
+| **Manutenibilidade (Code Smells)** | **5** | 🟢 Nota A |
+| **Security Hotspots** | **0** | 🟢 Nota A |
+
+---
+
+### Evidência de Análise (SonarQube)
+
+![Relatório SonarQube - Oficina48_Execution_Service](./.github/assets/sonarqube.jpg)
+![Relatório 2 SonarQube - Oficina48_Execution_Service](./.github/assets/sonarqube1.jpg)
+> *Análise realizada sobre 809 linhas de código Java.*
+
 ## 🚀 Como Importar e Testar com o Postman
 
 Na raiz do repositório, dentro da pasta `/postman`, estão disponíveis os arquivos de collection e environment. Para utilizá-los:
